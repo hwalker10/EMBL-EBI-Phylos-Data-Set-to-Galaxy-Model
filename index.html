@@ -1,0 +1,3167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b0f1e"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <title>Open Cannabis Galaxy</title>
+  <style>
+    :root{
+      --bg:#060811;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.09);
+      --border: rgba(255,255,255,0.14);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.64);
+      --accent: rgba(120,170,255,0.95);
+      --danger: rgba(255,120,120,0.95);
+      --good: rgba(120,255,180,0.95);
+    }
+
+    html,body{
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+height:100%; margin:0; background:
+      radial-gradient(1100px 700px at 18% 10%, rgba(95,135,255,0.17), transparent 60%),
+      radial-gradient(900px 600px at 78% 22%, rgba(255,140,225,0.11), transparent 60%),
+      radial-gradient(900px 700px at 70% 82%, rgba(120,255,180,0.07), transparent 60%),
+      var(--bg);
+      color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      overflow:hidden;
+    }
+
+    #canvasWrap{position:fixed; inset:0;}
+    #hud{position:fixed; inset:0; pointer-events:none;}
+
+    .topbar{
+      position:absolute; left:12px; right:12px; top:12px;
+      display:flex; gap:12px; align-items:center;
+      padding:10px 12px;
+      background: rgba(8,10,18,0.55);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      pointer-events:auto;
+      z-index: 40;
+    }
+
+    .brand{font-weight:800; letter-spacing:0.2px; white-space:nowrap;}
+    .pill{
+      padding:6px 10px; border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .search{position:relative; flex:1; max-width:760px;}
+    .search input{
+      width:100%; padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      outline:none;
+    }
+    .results{
+      position:absolute; left:0; right:0; top:42px;
+      border:1px solid var(--border);
+      border-radius:12px;
+      overflow:hidden;
+      background: rgba(10,12,22,0.95);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+      display:none;
+      z-index:20;
+    }
+    .results button{
+      width:100%;
+      padding:10px 12px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      text-align:left;
+      cursor:pointer;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .results button:hover{background: rgba(255,255,255,0.06);}
+
+    .btn{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(120,170,255,0.12);
+      color: var(--text);
+      cursor:pointer;
+    }
+    .btn:hover{background: rgba(120,170,255,0.18);}
+    .btn.secondary{background: rgba(255,255,255,0.04);}
+    .btn.secondary:hover{background: rgba(255,255,255,0.07);}
+
+    .layout{
+      position:absolute;
+      top:74px;
+      left:12px; right:12px; bottom:12px;
+      display:grid;
+      grid-template-columns: 340px 1fr 380px;
+      gap:12px;
+      pointer-events:none;
+    }
+
+    .panel{
+      pointer-events:auto;
+      background: rgba(8,10,18,0.50);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(12px);
+      overflow:auto;
+      padding:12px;
+    }
+
+    .panel h2{margin:0 0 8px 0; font-size:14px; color: rgba(255,255,255,0.85);}
+    .panel h1{margin:0 0 6px 0; font-size:18px;}
+    .p{margin:0 0 10px 0; color: var(--muted); font-size:13px; line-height:1.45;}
+    .label{margin:10px 0 6px 0; font-size:12px; color: rgba(255,255,255,0.72);}
+    select, textarea, input[type="file"]{
+      width:100%;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      outline:none;
+      box-sizing:border-box;
+    }
+
+    .row{display:flex; gap:10px; align-items:center;}
+    .row > * {flex:1;}
+
+    .legend{
+      position:absolute; left:16px; bottom:16px;
+      display:flex; flex-wrap:wrap; gap:8px;
+      max-width: 720px;
+      pointer-events:none;
+      z-index:10;
+    }
+    .legendItem{
+      display:flex; align-items:center; gap:6px;
+      padding:6px 8px;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background: rgba(0,0,0,0.35);
+      font-size:12px;
+      color: rgba(255,255,255,0.78);
+    }
+    .dot{width:9px; height:9px; border-radius:50%;}
+    .hr{height:1px; background: rgba(255,255,255,0.10); margin:12px 0;}
+    .tiny{font-size:12px; color: rgba(255,255,255,0.58);}
+    .muted{color: rgba(255,255,255,0.62);}
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.78);
+      font-size:12px;
+    }
+    .kpiGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top: 10px;
+    }
+    .kpi{
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:14px;
+      padding:10px;
+      background: rgba(255,255,255,0.04);
+    }
+    .kpi .v{font-weight:800; font-size:16px;}
+    .kpi .k{font-size:12px; color: rgba(255,255,255,0.62); margin-top:2px;}
+
+    #tooltip{
+      position:fixed;
+      z-index: 30;
+      pointer-events:none;
+      display:none;
+      max-width: 260px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(10,12,22,0.95);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+
+    #labelLayer{
+      position:fixed;
+      left:0; top:0;
+      width:100vw; height:100vh;
+      pointer-events:none;
+      z-index: 25;
+    }
+        .labelTag{
+      position:absolute;
+      transform: translate(-50%,-110%);
+      pointer-events:none;
+      user-select:none;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(6,8,14,0.72);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: rgba(255,255,255,0.92);
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+      max-width: 240px;
+    }
+    .labelTag .nm{
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.15;
+    }
+    .labelTag .sub{
+      font-size: 11px;
+      font-weight: 650;
+      color: rgba(255,255,255,0.72);
+      margin-top: 2px;
+    }
+    .labelTag.neighbor{
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 750;
+      opacity: 0.92;
+    }
+    .labelTag.neighbor .sub{ display:none; }
+    .labelTag.neighbor{ max-width: 210px; }
+    .labelTag.neighbor.dup .sub{ display:block; }
+
+    .labelTag.center{
+      padding: 9px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 850;
+    }
+  
+    
+
+    @media (max-width: 480px){
+      .labelTag{ max-width: 190px; padding: 6px 8px; font-size: 11px; border-radius: 11px; }
+      .labelTag.center{ padding: 7px 9px; font-size: 11px; }
+      .labelTag.neighbor{ max-width: 175px; padding: 5px 7px; font-size: 10.5px; }
+      .labelTag .sub{ font-size: 10px; }
+    }
+
+    .labelTag.hovered{
+      border-color: rgba(255,255,255,0.45);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.18), 0 18px 44px rgba(0,0,0,0.45);
+      background: rgba(10,12,22,0.88);
+    }
+    #leaderLayer line.hovered{
+      stroke: rgba(255,255,255,0.80);
+      stroke-width: 2;
+    }
+/* Match list */
+    .matchList{
+      max-height: 260px;
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:14px;
+      background: rgba(255,255,255,0.03);
+    }
+    .matchItem{
+      width:100%;
+      text-align:left;
+      padding:10px 10px;
+      border-bottom:1px solid rgba(255,255,255,0.08);
+      background: transparent;
+      color: var(--text);
+      cursor:pointer;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .matchItem:last-child{ border-bottom: none; }
+    .matchItem:hover{ background: rgba(255,255,255,0.06); }
+    .matchMeta{ font-size:12px; color: rgba(255,255,255,0.70); }
+    .badgeMini{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:4px 8px;
+      border:1px solid rgba(255,255,255,0.14);
+      border-radius:999px;
+      background: rgba(255,255,255,0.04);
+      font-size:12px;
+      color: rgba(255,255,255,0.80);
+      white-space:nowrap;
+    }
+    .dotMini{
+      width:8px; height:8px; border-radius:999px;
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.35) inset;
+    }
+
+  
+
+    /* Leader lines from label -> dot */
+    #leaderLayer{
+      position:fixed;
+      left:0; top:0;
+      width:100vw; height:100vh;
+      pointer-events:none;
+      z-index:24;
+    }
+    #leaderLayer line{
+      stroke: rgba(255,255,255,0.38);
+      stroke-width: 1.15;
+      vector-effect: non-scaling-stroke;
+    }
+    #leaderLayer line.center{
+      stroke: rgba(255,255,255,0.55);
+      stroke-width: 1.5;
+    }
+
+    /* Mobile panel backdrop */
+    #panelBackdrop{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display:none;
+      pointer-events:auto;
+      z-index: 18;
+    }
+    #panelBackdrop.show{ display:block; }
+
+    .mobileOnly{ display:none; }
+
+    @media (max-width: 980px){
+      .mobileOnly{ display:inline-flex; }
+      .layout{ left:0; right:0; }
+      #leftPanel, #rightPanel{
+        position:fixed;
+        top:74px;
+        bottom:12px;
+        width:min(390px, calc(100vw - 24px));
+        max-width: 92vw;
+        z-index: 22;
+        overflow:auto;
+        transition: transform 220ms ease;
+      }
+      #leftPanel{ left:12px; transform: translateX(-110%); }
+      #rightPanel{ right:12px; transform: translateX(110%); }
+      body.panel-filters #leftPanel{ transform: translateX(0); }
+      body.panel-report #rightPanel{ transform: translateX(0); }
+
+      /* Reduce legend footprint on mobile */
+      .legend{ left:12px; bottom:12px; max-width: calc(100vw - 24px); }
+    }
+
+  
+    /* Mobile performance: iOS Safari is very sensitive to backdrop-filter on large fixed panels.
+       Disable blur and heavy shadows on touch devices to keep WebGL smooth. */
+    @media (hover: none) and (pointer: coarse) {
+      .topbar, .panel, .labelTag, #miniReport .card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(8,10,18,0.82) !important;
+      }
+      .results, #tooltip { box-shadow: none !important; }
+      #loading{ backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      .loadingCard{ box-shadow: none !important; }
+    }
+
+    /* Prevent Safari from trying to scroll/zoom the page while interacting with the canvas. */
+    #canvasWrap canvas { touch-action: none; }
+
+
+    /* In-app browser hint (Instagram/Twitter/etc.) */
+    #inAppBanner{
+      position:fixed;
+      left:12px;
+      right:12px;
+      top: calc(74px + 10px);
+      z-index: 60;
+      display:none;
+      pointer-events:auto;
+    }
+    #inAppBanner .card{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(10,12,22,0.92);
+      padding: 10px 12px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    #inAppBanner .msg{ font-size:12px; color: rgba(255,255,255,0.78); line-height:1.35; }
+    #inAppBanner .msg b{ color: rgba(255,255,255,0.95); }
+    #inAppBanner .x{
+      margin-left:auto;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.86);
+      border-radius: 10px;
+      padding: 6px 8px;
+      cursor:pointer;
+    }
+
+    /* First-run mobile hint */
+    #mobileHint{
+      position:fixed;
+      left:12px;
+      right:12px;
+      bottom: 86px;
+      z-index: 55;
+      display:none;
+      pointer-events:none;
+    }
+    #mobileHint .bubble{
+      max-width: 520px;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(10,12,22,0.86);
+      padding: 10px 12px;
+      color: rgba(255,255,255,0.82);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+
+    /* Mobile mini report (always visible selection summary) */
+    #miniReport{
+      position:fixed;
+      left:12px;
+      right:12px;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      z-index: 56;
+      display:none;
+      pointer-events:auto;
+    }
+    #miniReport .card{
+      max-width: 560px;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(10,12,22,0.86);
+      padding: 10px 12px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    #miniReport .txt{ flex:1; min-width:0; }
+    #miniReport .title{
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #miniReport .meta{
+      margin-top: 4px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #miniReport .actions{ display:flex; gap:8px; flex:0 0 auto; }
+    #miniReport .btnSmall{
+      border:1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.92);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor:pointer;
+    }
+    #miniReport .btnSmall:active{ transform: scale(0.98); }
+
+    @media (min-width: 981px){
+      #miniReport{ display:none !important; }
+    }
+
+/* Mobile selection sheet (reliable labels + actions on iPhone) */
+body.sheet-open .legend{ opacity:0.22; }
+
+#mobileSheet{
+  position:fixed;
+  left:12px;
+  right:12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 57;
+  display:none;
+  pointer-events:auto;
+}
+#mobileSheet .sheet{
+  max-width: 700px;
+  margin: 0 auto;
+  border-radius: 18px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(10,12,22,0.90);
+  padding: 12px 12px 10px 12px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.45);
+}
+#mobileSheet .top{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+#mobileSheet .title{
+  font-weight: 950;
+  font-size: 14px;
+  line-height: 1.15;
+  flex:1;
+  min-width:0;
+  white-space: nowrap;
+  overflow:hidden;
+  text-overflow: ellipsis;
+}
+#mobileSheet .meta{
+  margin-top: 4px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.72);
+  white-space: nowrap;
+  overflow:hidden;
+  text-overflow: ellipsis;
+}
+#mobileSheet .btnRow{
+  display:flex;
+  gap:8px;
+  flex:0 0 auto;
+}
+#mobileSheet .btnSmall{
+  border:1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.92);
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  font-weight: 850;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color: transparent;
+}
+#mobileSheet .btnSmall.primary{ background: rgba(120,170,255,0.16); }
+#mobileSheet .btnSmall:active{ transform: scale(0.98); }
+
+#mobileSheet .neighbors{
+  margin-top: 10px;
+  display:flex;
+  flex-wrap: wrap;
+  gap:8px;
+  max-height: 120px;
+  overflow:auto;
+  padding-bottom: 2px;
+}
+#mobileSheet .nBtn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  max-width: 100%;
+  padding: 8px 10px;
+  border-radius: 999px;
+  border:1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.90);
+  font-size: 12px;
+  font-weight: 800;
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color: transparent;
+}
+#mobileSheet .nBtn .pct{
+  font-size: 12px;
+  font-weight: 850;
+  color: rgba(255,255,255,0.74);
+}
+
+@media (min-width: 981px){
+  #mobileSheet{ display:none !important; }
+}
+
+
+    /* Loading overlay */
+    #loading{
+      position:fixed; inset:0; z-index:100;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(3,4,10,0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events:auto;
+    }
+    #loading.hidden{ display:none; }
+    .loadingCard{
+      width:min(520px, calc(100vw - 40px));
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,0.14);
+      background: rgba(10,12,22,0.92);
+      padding:16px 16px 14px 16px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    }
+    .loadingTitle{ font-weight:900; font-size:16px; }
+    .loadingSub{ margin-top:6px; color: rgba(255,255,255,0.70); font-size:13px; }
+    .loadingBar{ margin-top:12px; height:8px; border-radius:999px; background: rgba(255,255,255,0.12); overflow:hidden; }
+    #loadingBarFill{ height:100%; width:18%; border-radius:999px; background: rgba(120,170,255,0.75); }
+
+</style>
+
+  <!-- Works when opened as a local file -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <div id="canvasWrap"></div>
+
+  <div id="loading">
+    <div class="loadingCard">
+      <div class="loadingTitle">Loading galaxy…</div>
+      <div id="loadingSub" class="loadingSub">Starting…</div>
+      <div class="loadingBar"><div id="loadingBarFill"></div></div>
+    </div>
+  </div>
+
+
+  <div id="inAppBanner">
+    <div class="card">
+      <div class="msg"><b>Tip:</b> You're in an in-app browser. For best performance and full interaction, open this link in <b>Safari</b> (tap ••• or share → “Open in Browser”).</div>
+      <button class="x" id="inAppDismiss" title="Dismiss">✕</button>
+    </div>
+  </div>
+
+  <div id="mobileHint"><div class="bubble">Tap a dot to open the report (neighbors + details). Drag to orbit, pinch to zoom.</div></div>
+
+
+  <div id="miniReport">
+    <div class="card">
+      <div class="txt">
+        <div class="title" id="mName">-</div>
+        <div class="meta" id="mMeta">-</div>
+      </div>
+      <div class="actions">
+        <button class="btnSmall" id="mOpen" title="Open report">Report</button>
+        <button class="btnSmall" id="mClear" title="Clear selection">Clear</button>
+      </div>
+    </div>
+  </div>
+
+<div id="mobileSheet">
+  <div class="sheet">
+    <div class="top">
+      <div style="flex:1; min-width:0;">
+        <div class="title" id="msTitle">-</div>
+        <div class="meta" id="msMeta">-</div>
+      </div>
+      <div class="btnRow">
+        <button class="btnSmall primary" id="msReport" title="Open full report">Report</button>
+        <button class="btnSmall" id="msLabels" title="Toggle floating labels">Labels</button>
+        <button class="btnSmall" id="msClear" title="Clear selection">Clear</button>
+      </div>
+    </div>
+    <div class="neighbors" id="msNeighbors"></div>
+  </div>
+</div>
+
+  <div id="hud">
+    <div class="topbar">
+      <div class="brand">Open Cannabis Galaxy</div>
+      <button class="btn secondary mobileOnly" id="filtersBtn" title="Open filters">Filters</button>
+      <button class="btn secondary mobileOnly" id="reportBtn" title="Open report">Report</button>
+      <div class="search">
+        <input id="q" placeholder="Search (demo: Jack Herer, OG Kush, Double Grape)"/>
+        <div class="results" id="results"></div>
+      </div>
+      <span class="pill" id="countPill">- points</span>
+      <button class="btn secondary" id="resetBtn">Reset view</button>
+    </div>
+
+    <div id="panelBackdrop"></div>
+
+    <div class="layout">
+      <!-- Left panel -->
+      <div class="panel" id="leftPanel">
+        <h1>Filters</h1>
+        <p class="p">This is a single-file prototype you can run by double-clicking it. It generates a mock genetic dataset and renders a 3D "Galaxy" you can search and click.</p>
+
+        <div class="label">Sub-population (primary)</div>
+        <select id="clusterSel">
+          <option value="">All</option>
+        </select>
+
+        <div class="label">Organization</div>
+        <select id="orgSel">
+          <option value="">All</option>
+        </select>
+
+        <div class="matchPanel" id="matchPanel" style="display:none;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px;">
+            <h2 style="margin:0;">Matches</h2>
+            <span class="pill" id="matchCount">0</span>
+          </div>
+          <div class="tiny muted" style="margin-top:6px;">Click an entry to jump to it. If you can’t see the dots, hit “Center on matches”.</div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn secondary" id="focusFilteredBtn">Center on matches</button>
+            <label class="tiny" style="display:flex; gap:8px; align-items:center; user-select:none; padding:6px 10px; border:1px solid var(--border); border-radius:999px; background: rgba(255,255,255,0.04);">
+              <input type="checkbox" id="autoFocusFilter" checked/>
+              Auto-center on filter
+            </label>
+          </div>
+          <div class="matchList" id="matchList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="hr"></div>
+
+        <h2>Load your own JSON (optional)</h2>
+        <p class="p">If you already have embeddings, you can load a JSON file with objects like:<br/>
+          <span class="tiny">{ id, name, org, orgSlug, x, y, z, cluster6, admixture:[6] }</span>
+        </p>
+        <input type="file" id="jsonFile" accept=".json,application/json"/>
+        
+        <div id="jsonStatus" class="hint" style="margin-top:8px; white-space:pre-wrap;"></div>
+<p class="tiny muted" style="margin-top:8px;">
+          Note: this file uses CDN scripts. If you need a fully offline version with no internet, you'd bundle three.js locally.
+        </p>
+
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <label class="tiny" style="display:flex; gap:8px; align-items:center; user-select:none;">
+            <input type="checkbox" id="rememberData"/>
+            Remember this dataset on this computer
+          </label>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button class="btn secondary" id="forgetDataBtn" style="padding:6px 10px; font-size:12px;" title="Remove saved dataset from this browser">Forget saved dataset</button>
+            <span class="tiny muted" id="savedStatus" style="display:none;"></span>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <h2>Visuals</h2>
+        <div class="p tiny" style="display:flex; gap:10px; align-items:center; user-select:none; margin:0; opacity:0.78;"><span style="display:inline-flex; align-items:center; gap:8px;"><span style="width:10px; height:10px; border-radius:999px; background: rgba(255,255,255,0.35); box-shadow: 0 0 0 2px rgba(0,0,0,0.28) inset;"></span>Neighbor links: always on (12)</span></div>
+<input type="checkbox" id="linksToggle" checked style="display:none"/>
+        <label class="p" style="display:flex; gap:10px; align-items:center; user-select:none; margin-top:8px;">
+          <input type="checkbox" id="labelsToggle" checked/>
+          Show labels (selection + neighbors)
+        </label>
+
+        <div class="hr"></div>
+
+        <h2>Controls</h2>
+        <p class="p">
+           -  Mouse drag: orbit<br/>
+           -  Scroll: zoom<br/>
+           -  Right-drag: pan<br/>
+           -  Click a star: open report
+        </p>
+      </div>
+
+      <!-- Canvas middle column is blank here; three.js fills it -->
+      <div></div>
+
+      <!-- Right panel -->
+      <div class="panel" id="rightPanel">
+        <h1>Genotype report</h1>
+        <p class="p">Click a point (star) or use search to open a report. The URL hash updates, so you can share/link to a specific entry.</p>
+
+        <div class="hr"></div>
+
+        <div id="reportEmpty" class="p">Nothing selected yet.</div>
+
+        <div id="report" style="display:none;">
+          <div class="row" style="align-items:flex-start;">
+            <div style="flex:1;">
+              <h1 id="rName" style="margin-bottom:6px;">-</h1>
+              <div class="p" style="margin-bottom:0;">
+                <strong id="rOrg">-</strong><br/>
+                <span class="muted" id="rId">-</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex:0 0 auto;">
+              <button class="btn secondary" id="shareBtn" style="flex:0 0 auto;">Copy link</button>
+              <button class="btn secondary" id="clearBtn" style="flex:0 0 auto;">Clear</button>
+            </div>
+          </div>
+
+          <div class="kpiGrid">
+            <div class="kpi">
+              <div class="v" id="rCluster">-</div>
+              <div class="k">Primary sub-pop</div>
+            </div>
+            <div class="kpi">
+              <div class="v" id="rNeighbors">-</div>
+              <div class="k">Nearest neighbors</div>
+            </div>
+          </div>
+
+          <div class="label">Population structure (admixture)</div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <canvas id="donut" width="160" height="160" style="border-radius:14px; background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.10);"></canvas>
+            <div id="donutLegend" style="display:flex; flex-direction:column; gap:6px; font-size:12px; color: rgba(255,255,255,0.72);"></div>
+          </div>
+
+          <div class="label">Closest genetic relatives (relative similarity)</div>
+          <div id="relList" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+          <div class="hr"></div>
+          <div class="tiny muted">
+            Demo note: Similarity is normalized from embedding distances among the listed neighbors (100% = closest in this list).
+            When you swap in real genotypes, you'd compute distances from SNP/IBS and then embed (PCA/UMAP) for positions.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend" id="legend"></div>
+    <div id="tooltip"></div>
+    <svg id="leaderLayer"></svg>
+    <div id="labelLayer"></div>
+  </div>
+
+<script>
+/**
+ * Open Cannabis Galaxy - single-file prototype (mock dataset)
+ * - 3D points (Three.js)
+ * - search + click-to-report
+ * - filters (cluster/org)
+ * - nearest neighbors (computed on demand)
+ * - URL hash deep-linking (#id=PGT-12345)
+ *
+ * Replace the generated DATABASE with your real embeddings (x,y,z + cluster6 + metadata).
+ */
+
+(function(){
+  const IS_MOBILE = (window.matchMedia && window.matchMedia('(max-width: 980px)').matches) || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  const IS_PHONE = IS_MOBILE && Math.min(window.innerWidth, window.innerHeight) < 820;
+
+  // UI toggles
+  let showLabels = true;
+  // --- Populations (6 sub-pops) ---
+  const POPS = [
+    { name: "Skunk-like", color: "#6EB4FF" },
+    { name: "Berry-like", color: "#FF8CD2" },
+    { name: "OG-like",    color: "#8CFFB4" },
+    { name: "Hemp/CBD",   color: "#FFDC78" },
+    { name: "Landrace",   color: "#BEA0FF" },
+    { name: "Chem-like",  color: "#FFA078" },
+  ];
+
+  const FAMOUS = [
+    "Jack Herer","Blue Dream","OG Kush","Sour Diesel","GSC","Gelato",
+    "Durban Poison","Trainwreck","Purple Haze","AK-47","Chem Dawg",
+    "Northern Lights","White Widow","Granddaddy Purple","Super Lemon Haze",
+    "Pineapple Express","Mimosa","Runtz","Wedding Cake","Zkittlez",
+    "Double Grape","Strawberry Nuggets","Skywalker","Ripley's OG",
+  ];
+
+  const ORGS = [
+    { name:"Hidden Elephant Ganja R&D", slug:"hidden-elephant-ganja-research-and-development" },
+    { name:"Sunset Valley Genetics", slug:"sunset-valley-genetics" },
+    { name:"Northridge Breeding Co.", slug:"northridge-breeding-co" },
+    { name:"Catalyst Collective", slug:"catalyst-collective" },
+    { name:"TerpWorks Lab", slug:"terpworks-lab" },
+  ];
+
+  // --- Mock data generator (3D flattened clusters) ---
+  function randn() { // Box-Muller
+    let u=0,v=0; while(u===0)u=Math.random(); while(v===0)v=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);
+  }
+
+  function makeAdmixture(primary) {
+    let a = new Array(6).fill(0).map(()=>Math.random()*0.18);
+    a[primary] += 0.85;
+    const s = a.reduce((x,y)=>x+y,0);
+    return a.map(v=>v/s);
+  }
+
+  const CLUSTER_CENTERS = [
+    {x:-40,y: 0,z: 0},
+    {x:-18,y:28,z: 6},
+    {x:  6,y:-30,z:-5},
+    {x: 25,y:24,z: 4},
+    {x: 42,y:-6,z:-2},
+    {x:  2,y:36,z: 8},
+  ];
+
+  function generateDatabase(n=4000) {
+    const db=[];
+    for(let i=0;i<n;i++){
+      const cluster = i % 6;
+      const c = CLUSTER_CENTERS[cluster];
+      const x = c.x + randn()*6.0;
+      const y = c.y + randn()*6.0;
+      const z = (c.z + randn()*4.0) * 0.55; // flatter galaxy look
+      const org = ORGS[Math.floor(Math.random()*ORGS.length)];
+      const name = (Math.random() < 0.35) ? FAMOUS[Math.floor(Math.random()*FAMOUS.length)] : ("Demo Cultivar " + (1+Math.floor(Math.random()*9999)));
+      db.push({
+        id: "PGT-" + (10000+i),
+        name,
+        org: org.name,
+        orgSlug: org.slug,
+        x,y,z,
+        cluster6: cluster,
+        admixture: makeAdmixture(cluster),
+      });
+    }
+    return db;
+  }
+
+  // --- State ---
+  const BUNDLED_DATASET_PATH = "galaxy_with_names_clean.json";
+  let HAS_USER_DATASET = false;
+  let DATABASE = generateDatabase(4000);
+  let FILTERS = { cluster6: "", orgSlug: "" };
+  let scene, camera, renderer, controls, points, raycaster;
+  let marker, hoverMarker, aura;
+  let currentPickIndex = -1;
+  const tempVec3 = new THREE.Vector3();
+  const tempVec3b = new THREE.Vector3();
+
+  
+  let neighborLines, neighborLinesGeom, neighborLinesMat;
+  let neighborMarkers;
+  let neighborTubes, tubeUp, tubeDir, tubeMid, tubeQuat, tubeScale, tubeMat4;
+  let labelItems = [];
+  let lastLabelUpdate = 0;
+  let isInteracting = false; // mobile-safe interaction flag
+// --- DOM helpers ---
+  const $ = (id) => document.getElementById(id);
+
+  
+  
+  // --- Loading overlay ---
+  const loadingEl = $("loading");
+  const loadingSub = $("loadingSub");
+  const loadingBarFill = $("loadingBarFill");
+  function setLoading(pct, text){
+    if (!loadingEl) return;
+    loadingEl.classList.remove("hidden");
+    if (loadingSub && typeof text === "string") loadingSub.textContent = text;
+    if (loadingBarFill){
+      const p = Math.max(4, Math.min(100, pct|0));
+      loadingBarFill.style.width = p + "%";
+    }
+  }
+  function hideLoading(){
+    if (!loadingEl) return;
+    loadingEl.classList.add("hidden");
+  }
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+// --- configurable defaults ---
+  const DEFAULT_MAX_NEIGHBORS = 12;
+  let maxNeighbors = DEFAULT_MAX_NEIGHBORS;
+  
+const q = $("q");
+  const results = $("results");
+  const clusterSel = $("clusterSel");
+  const orgSel = $("orgSel");
+  const matchPanel = $("matchPanel");
+  const matchList = $("matchList");
+  const matchCount = $("matchCount");
+  const focusFilteredBtn = $("focusFilteredBtn");
+  const autoFocusFilter = $("autoFocusFilter");
+  const countPill = $("countPill");
+  const resetBtn = $("resetBtn");
+  const clearBtn = $("clearBtn");
+  const report = $("report");
+  const reportEmpty = $("reportEmpty");
+  const miniReport = $("miniReport");
+  const mName = $("mName");
+  const mMeta = $("mMeta");
+  const mOpen = $("mOpen");
+  const mClear = $("mClear");
+
+const mobileSheet = $("mobileSheet");
+const msTitle = $("msTitle");
+const msMeta = $("msMeta");
+const msNeighbors = $("msNeighbors");
+const msReport = $("msReport");
+const msLabels = $("msLabels");
+const msClear = $("msClear");
+
+let lastSel = null; // { center, rel }
+
+  function closePanels(){
+    document.body.classList.remove("panel-filters", "panel-report");
+    if (panelBackdrop) panelBackdrop.classList.remove("show");
+  }
+  function openPanel(which){
+    document.body.classList.remove("panel-filters", "panel-report");
+    if (which === "filters") document.body.classList.add("panel-filters");
+    if (which === "report")  document.body.classList.add("panel-report");
+    if (panelBackdrop) panelBackdrop.classList.add("show");
+  }
+
+  const jsonFile = $("jsonFile");
+  const jsonStatus = $("jsonStatus");
+  const tooltip = $("tooltip");
+
+  const labelLayer = $("labelLayer");
+  const leaderLayer = $("leaderLayer");
+  const panelBackdrop = $("panelBackdrop");
+  const filtersBtn = $("filtersBtn");
+  const reportBtn = $("reportBtn");
+  const shareBtn = $("shareBtn");
+  const rememberData = $("rememberData");
+  const forgetDataBtn = $("forgetDataBtn");
+  const savedStatus = $("savedStatus");
+  const linksToggle = $("linksToggle");
+  const labelsToggle = $("labelsToggle");
+  // Neighbor links are always-on in this build (toggle locked on)
+  if (linksToggle) {
+    linksToggle.checked = true;
+    linksToggle.disabled = true;
+    const lbl = linksToggle.closest("label");
+    if (lbl) { lbl.style.opacity = "0.65"; lbl.title = "Always on in this build"; }
+  }
+  // Keep a simple boolean to avoid ReferenceError in the animation loop
+  if (labelsToggle) showLabels = !!labelsToggle.checked;
+  if (labelLayer) labelLayer.style.display = (labelsToggle && labelsToggle.checked) ? "block" : "none";
+
+// Phones: floating label overlays can be finicky/perf-heavy on iOS. Default them OFF,
+// but keep a one-tap toggle in the mobile selection sheet.
+if (IS_PHONE && labelsToggle){
+  labelsToggle.checked = false;
+  showLabels = false;
+  if (labelLayer) labelLayer.style.display = "none";
+  if (leaderLayer) leaderLayer.style.display = "none";
+}
+  
+  // --- Remember dataset (localStorage) ---
+  const LS_PREF_KEY = "ocg_remember_pref_v1";
+  const LS_DATA_KEY = "ocg_saved_dataset_v1";
+  const LS_META_KEY = "ocg_saved_dataset_meta_v1";
+
+  function lsGet(key){
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function lsSet(key, val){
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function lsDel(key){
+    try { localStorage.removeItem(key); } catch (e) {}
+  }
+
+  function setSavedStatus(text){
+    if (!savedStatus) return;
+    if (!text) { savedStatus.style.display = "none"; savedStatus.textContent = ""; return; }
+    savedStatus.style.display = "inline";
+    savedStatus.textContent = text;
+  }
+
+  function normalizeRows(rows){
+    // Make sure every row is usable by the renderer
+    const cleaned = [];
+    rows.forEach((d, i)=>{
+      if (!d) return;
+      const c6 = coerceCluster6(d.cluster6);
+      const x = Number(d.x), y = Number(d.y), z = Number(d.z);
+      const org = String((d.org ?? d.organization ?? d.organizationName ?? d.org_name ?? d.orgName ?? "Unknown")).trim() || "Unknown";
+      const orgSlug = String((d.orgSlug ?? d.org_slug ?? d.organizationSlug ?? d.organization_slug ?? "")).trim() || slugify(org);
+      if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return;
+
+      cleaned.push({
+        id: String(d.id || ("ROW-" + i)),
+        name: String(d.name || d.id || ("Genotype " + i)),
+        nameLc: String(d.name || d.id || ("Genotype " + i)).toLowerCase(),
+        orgLc: org.toLowerCase(),
+        org,
+        orgSlug,
+        x, y, z,
+        cluster6: c6,
+        primary_subpop: String(d.primary_subpop || "").trim(),
+        admixture: Array.isArray(d.admixture) && d.admixture.length >= 6
+          ? d.admixture.slice(0,6).map(Number)
+          : makeFallbackAdmix(c6),
+      });
+    });
+    return cleaned;
+  }
+
+  function tryRestoreSavedDataset(){
+    // preference
+    const pref = lsGet(LS_PREF_KEY);
+    if (rememberData) rememberData.checked = (pref === "1");
+
+    if (rememberData && rememberData.checked) {
+      const raw = lsGet(LS_DATA_KEY);
+      if (raw) {
+        try {
+          const rows = JSON.parse(raw);
+          if (Array.isArray(rows) && rows.length) {
+            DATABASE = normalizeRows(rows);
+            HAS_USER_DATASET = true;
+            const metaRaw = lsGet(LS_META_KEY);
+            let label = "Loaded saved dataset";
+            if (metaRaw) {
+              try {
+                const meta = JSON.parse(metaRaw);
+                if (meta && meta.name) label = 'Loaded saved dataset: ' + String(meta.name);
+              } catch(e){}
+            }
+            setSavedStatus(label + " (" + DATABASE.length.toLocaleString() + " rows)");
+          }
+        } catch(e){
+          // bad cache -> forget
+          lsDel(LS_DATA_KEY); lsDel(LS_META_KEY);
+          setSavedStatus("");
+        }
+      }
+    } else {
+      // show status if dataset exists but auto-restore disabled
+      const has = !!lsGet(LS_DATA_KEY);
+      if (has) setSavedStatus("Saved dataset exists (enable 'Remember' to auto-load)");
+      else setSavedStatus("");
+    }
+  }
+
+  async function tryLoadBundledDataset(){
+    // For a shareable hosted build, auto-load the included JSON if present.
+    if (HAS_USER_DATASET) return false;
+    if (location.protocol === "file:") return false; // fetch blocked when opened directly
+    try {
+      const r = await fetch(BUNDLED_DATASET_PATH, { cache: "no-store" });
+      if (!r.ok) return false;
+      const raw = await r.json();
+
+      // Accept either an array or a common wrapper like {data:[...]}/{points:[...]}
+      let data = raw;
+      if (!Array.isArray(data) && data && typeof data === "object") {
+        const keys = ["data","points","entries","items","rows","samples","records"];
+        for (const k of keys) {
+          if (Array.isArray(data[k])) { data = data[k]; break; }
+        }
+      }
+      if (!Array.isArray(data)) return false;
+
+      const cleaned = normalizeRows(data);
+      if (!cleaned.length) return false;
+
+      DATABASE = cleaned;
+      HAS_USER_DATASET = true;
+      setSavedStatus(`Loaded bundled dataset: ${BUNDLED_DATASET_PATH} (${cleaned.length.toLocaleString()} rows)`);
+      if (jsonStatus) jsonStatus.textContent = `Loaded ${cleaned.length.toLocaleString()} records from ${BUNDLED_DATASET_PATH}.`;
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function forgetSavedDataset(){
+    lsDel(LS_DATA_KEY); lsDel(LS_META_KEY);
+    setSavedStatus("");
+  }
+// --- Populate filter UI ---
+  function initFilters(){
+    clusterSel.innerHTML = `<option value="">All</option>` + Array.from(new Set(DATABASE.map(d=>d.cluster6))).sort((a,b)=>a-b).map(c=>`<option value="${c}">Sub-pop ${c}</option>`).join("");
+    clusterSel.value = FILTERS.cluster6 || "";
+
+    // Organization options with counts (slug-safe)
+    const orgMap = {};
+    for(const d of DATABASE){
+      const label = (d.org && String(d.org).trim()) ? String(d.org).trim() : "Unknown";
+      const slug  = (d.orgSlug && String(d.orgSlug).trim()) ? String(d.orgSlug).trim() : slugify(label);
+      if(!orgMap[slug]) orgMap[slug] = { label, count: 0 };
+      orgMap[slug].count++;
+    }
+    const orgKeys = Object.keys(orgMap).sort((a,b)=>orgMap[a].label.localeCompare(orgMap[b].label));
+
+    orgSel.innerHTML = `<option value="">All</option>` + orgKeys.map(slug=>{
+      const o = orgMap[slug];
+      return `<option value="${slug}">${escapeHtml(o.label)} (${o.count})</option>`;
+    }).join("");
+
+    // If current selection isn't present in the new dataset, reset.
+    if(FILTERS.orgSlug && !orgMap[FILTERS.orgSlug]){
+      FILTERS.orgSlug = "";
+    }
+    orgSel.value = FILTERS.orgSlug || "";
+  }
+
+  // --- Legend ---
+  function initLegend(){
+    const legend = $("legend");
+    legend.innerHTML = "";
+    POPS.forEach((p,i)=>{
+      const div = document.createElement("div");
+      div.className = "legendItem";
+      div.innerHTML = `<span class="dot" style="background:${p.color};"></span> Sub-pop ${i+1}`;
+      legend.appendChild(div);
+    });
+  }
+
+  // --- Three.js setup ---
+  function initThree(){
+    const wrap = $("canvasWrap");
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060811, 0.012);
+
+    camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 2000);
+    camera.position.set(0, 0, 95);
+
+    // Mobile GPUs can struggle with MSAA; prefer speed on phones.
+    renderer = new THREE.WebGLRenderer({ antialias: !IS_PHONE, alpha:true, powerPreference: "high-performance" });
+    const dpr = window.devicePixelRatio || 1;
+    const cap = IS_PHONE ? 1.35 : (IS_MOBILE ? 1.6 : 2);
+    renderer.setPixelRatio(Math.min(dpr, cap));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    wrap.appendChild(renderer.domElement);
+
+    controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.085;
+    controls.rotateSpeed = 0.35;
+    controls.zoomSpeed = 0.75;
+    controls.panSpeed = 0.65;
+    controls.minDistance = 6;
+    controls.maxDistance = 600;
+    controls.enablePan = true;
+    controls.screenSpacePanning = true;
+
+    controls.addEventListener("start", ()=>{
+      isInteracting = true;
+      // On phones, don't hide labels (it can get stuck hidden due to iOS pointer-cancel quirks).
+      if (!IS_PHONE){
+        if(labelLayer) labelLayer.style.display="none";
+        if(leaderLayer) leaderLayer.style.display="none";
+      }
+    });
+    const __endInteract = ()=>{
+      isInteracting = false;
+      if(labelLayer && labelsToggle && labelsToggle.checked) labelLayer.style.display="block";
+      if(leaderLayer && labelsToggle && labelsToggle.checked) leaderLayer.style.display="block";
+      try{ updateLabelPositions(); }catch(e){}
+    };
+    controls.addEventListener("end", __endInteract);
+    // Extra safety: pointerup/cancel should also restore overlays on iOS
+    renderer.domElement.addEventListener('pointerup', ()=> setTimeout(__endInteract, 0));
+    renderer.domElement.addEventListener('pointercancel', ()=> setTimeout(__endInteract, 0));
+    renderer.domElement.addEventListener('touchend', ()=> setTimeout(__endInteract, 0), {passive:true});
+    renderer.domElement.addEventListener('touchcancel', ()=> setTimeout(__endInteract, 0), {passive:true});
+
+
+    raycaster = new THREE.Raycaster();
+    raycaster.params.Points.threshold = IS_PHONE ? 7.0 : (IS_MOBILE ? 2.8 : 1.0);
+
+    window.addEventListener("resize", onResize);
+    renderer.domElement.addEventListener("mousemove", onMouseMove);
+    setupTapToSelect(renderer.domElement);
+
+    // selection marker
+    marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    marker.visible = false;
+    if (aura) aura.visible = false;
+    scene.add(marker);
+
+    // selection aura (soft glow around selected + neighborhood)
+    const auraCanvas = document.createElement("canvas");
+    auraCanvas.width = 128; auraCanvas.height = 128;
+    const actx = auraCanvas.getContext("2d");
+    const g = actx.createRadialGradient(64,64,10,64,64,62);
+    g.addColorStop(0,   "rgba(255,255,255,0.55)");
+    g.addColorStop(0.25,"rgba(255,255,255,0.25)");
+    g.addColorStop(0.60,"rgba(255,255,255,0.12)");
+    g.addColorStop(1,   "rgba(255,255,255,0)");
+    actx.fillStyle = g;
+    actx.fillRect(0,0,128,128);
+    const auraTex = new THREE.CanvasTexture(auraCanvas);
+    const auraMat = new THREE.SpriteMaterial({
+      map: auraTex,
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.AdditiveBlending
+    });
+    aura = new THREE.Sprite(auraMat);
+    aura.visible = false;
+    aura.renderOrder = 18;
+    scene.add(aura);
+
+
+    // hover marker (used when hovering relatives list)
+    hoverMarker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.75, 14, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 })
+    );
+    hoverMarker.visible = false;
+    hoverMarker.renderOrder = 21;
+    scene.add(hoverMarker);
+
+    // neighbor markers (small spheres on the k nearest neighbors)
+    neighborMarkers = new THREE.InstancedMesh(
+      new THREE.SphereGeometry(0.50, 14, 14),
+      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.62 }),
+      24
+    );
+    neighborMarkers.count = 0;
+    neighborMarkers.visible = false;
+    neighborMarkers.frustumCulled = false;
+    neighborMarkers.renderOrder = 19;
+    scene.add(neighborMarkers);
+
+
+    // Neighbor links (lines to nearest neighbors)
+    neighborLinesGeom = new THREE.BufferGeometry();
+    neighborLinesMat = new THREE.LineBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, opacity: 0.28, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending });
+    neighborLines = new THREE.LineSegments(neighborLinesGeom, neighborLinesMat);
+    neighborLines.visible = false;
+    neighborLines.frustumCulled = false;
+    scene.add(neighborLines);
+
+
+    
+
+  // Thicker neighbor links (instanced tubes) — much more visible than WebGL's 1px LineSegments.
+  // (We still keep neighborLines for compatibility, but prefer these tubes for clarity.)
+  if (!IS_PHONE){
+    const MAX_TUBES = 96;
+    const tubeGeom = new THREE.CylinderGeometry(0.025, 0.025, 1, 6, 1, true);
+    const tubeMat = new THREE.MeshBasicMaterial({
+      color: 0xbfe6ff,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.AdditiveBlending
+    });
+    neighborTubes = new THREE.InstancedMesh(tubeGeom, tubeMat, MAX_TUBES);
+    neighborTubes.count = 0;
+    neighborTubes.visible = false;
+    neighborTubes.frustumCulled = false;
+    neighborTubes.renderOrder = 20;
+    scene.add(neighborTubes);
+
+    tubeUp   = new THREE.Vector3(0, 1, 0);
+    tubeDir  = new THREE.Vector3();
+    tubeMid  = new THREE.Vector3();
+    tubeQuat = new THREE.Quaternion();
+    tubeScale= new THREE.Vector3(1, 1, 1);
+    tubeMat4 = new THREE.Matrix4();
+  } else {
+    neighborTubes = null;
+  }
+
+rebuildPoints();
+    animate();
+  }
+
+  function filteredData(){
+    return DATABASE.filter(d=>{
+      if (FILTERS.cluster6 !== "" && String(d.cluster6) !== String(FILTERS.cluster6)) return false;
+      if (FILTERS.orgSlug !== "" && d.orgSlug !== FILTERS.orgSlug) return false;
+      return true;
+    });
+  }
+
+  function primaryLabel(d){
+    const k = coerceCluster6(d.cluster6);
+    const p = (d.primary_subpop && String(d.primary_subpop).trim() && String(d.primary_subpop).toLowerCase() !== "unknown")
+      ? String(d.primary_subpop)
+      : (POPS[k]?.name || ("Sub-pop " + (k+1)));
+    return {label: p, k};
+  }
+
+  function updateMatchList(){
+    if (!matchPanel || !matchList || !matchCount) return;
+
+    const hasFilter = (FILTERS.cluster6 !== "" || FILTERS.orgSlug !== "");
+    const data = points?.userData?.filtered || [];
+
+    if (!hasFilter){
+      matchPanel.style.display = "none";
+      matchList.innerHTML = "";
+      matchCount.textContent = "0";
+      return;
+    }
+
+    matchPanel.style.display = "block";
+    matchCount.textContent = data.length.toLocaleString();
+
+    // limit for performance/readability
+    const limit = 400;
+    const show = data.slice(0, limit);
+
+    // sort by name for stable browsing
+    show.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+
+    matchList.innerHTML = "";
+    show.forEach((d)=>{
+      const btn = document.createElement("button");
+      btn.className = "matchItem";
+      const {label, k} = primaryLabel(d);
+      const col = POPS[k]?.color || "#aaa";
+      btn.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-weight:800; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.name || d.id)}</div>
+          <div class="matchMeta" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(d.org || "")}</div>
+        </div>
+        <span class="badgeMini"><span class="dotMini" style="background:${col};"></span>${escapeHtml(label)}</span>
+      `;
+      btn.addEventListener("click", ()=>{
+        // find index in CURRENT filtered dataset (after sort, we need to search)
+        const idx = points.userData.filtered.findIndex(x=>x.id===d.id);
+        if (idx >= 0) selectByIndex(idx, true);
+      });
+      matchList.appendChild(btn);
+    });
+
+    if (data.length > limit){
+      const more = document.createElement("div");
+      more.className = "tiny muted";
+      more.style.padding = "10px";
+      more.textContent = `Showing ${limit} of ${data.length.toLocaleString()} (use Search or tighten filters).`;
+      matchList.appendChild(more);
+    }
+  }
+
+  function flyToTarget(px,py,pz, tx,ty,tz, dur){
+    const start = {
+      px: camera.position.x, py: camera.position.y, pz: camera.position.z,
+      tx: controls.target.x, ty: controls.target.y, tz: controls.target.z
+    };
+    const end = { px, py, pz, tx, ty, tz };
+    const t0 = performance.now();
+    const D = dur || 650;
+
+    function easeInOut(t){
+      return (t<0.5) ? (4*t*t*t) : (1 - Math.pow(-2*t+2,3)/2);
+    }
+    function step(now){
+      const t = Math.min(1, (now - t0)/D);
+      const e = easeInOut(t);
+      camera.position.set(
+        start.px + (end.px-start.px)*e,
+        start.py + (end.py-start.py)*e,
+        start.pz + (end.pz-start.pz)*e
+      );
+      controls.target.set(
+        start.tx + (end.tx-start.tx)*e,
+        start.ty + (end.ty-start.ty)*e,
+        start.tz + (end.tz-start.tz)*e
+      );
+      controls.update();
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        // Keep the focused center in the visible area between panels.
+        panTargetToSafeCenter(end.tx, end.ty, end.tz);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function centerOnMatches(){
+    const data = points?.userData?.filtered || [];
+    if (!data.length) return;
+
+    // centroid
+    let cx=0, cy=0, cz=0;
+    for (const d of data){ cx+=d.x; cy+=d.y; cz+=d.z; }
+    cx/=data.length; cy/=data.length; cz/=data.length;
+
+    // radius
+    let r2 = 0;
+    for (const d of data){
+      const dx=d.x-cx, dy=d.y-cy, dz=d.z-cz;
+      const dd = dx*dx+dy*dy+dz*dz;
+      if (dd > r2) r2 = dd;
+    }
+    const r = Math.sqrt(r2) || 1;
+
+    // compute distance to fit in view (use smaller of vertical/horizontal fov)
+    const fovV = THREE.MathUtils.degToRad(camera.fov);
+    const fovH = 2 * Math.atan(Math.tan(fovV/2) * camera.aspect);
+    const fovMin = Math.min(fovV, fovH);
+    let dist = (r / Math.sin(fovMin/2)) * 1.25;
+    dist = Math.max(dist, 18);
+
+    // preserve viewing direction
+    const dir = camera.position.clone().sub(controls.target);
+    if (dir.length() < 0.001) dir.set(0,0,1);
+    dir.normalize();
+
+    const px = cx + dir.x * dist;
+    const py = cy + dir.y * dist;
+    const pz = cz + dir.z * dist;
+
+    flyToTarget(px,py,pz, cx,cy,cz, 700);
+  }
+
+  // Public-ish helper used after dataset load
+  function resetView(smooth=true){
+    // Clear any stale selection from the previous dataset
+    try { clearSelection(); } catch(e) {}
+    // Fit camera to currently visible (filtered) points
+    try {
+      if (smooth) centerOnMatches();
+      else centerOnMatches(); // centerOnMatches is already gentle; keep behavior consistent
+    } catch(e) {
+      // Fallback: just fly to origin
+      try { flyTo(0,0,0); } catch(_) {}
+    }
+  }
+
+
+  function rebuildPoints(){
+    if (points) {
+      scene.remove(points);
+      points.geometry.dispose();
+      points.material.dispose();
+      points = null;
+    }
+
+    const data = filteredData();
+    const positions = new Float32Array(data.length * 3);
+    const colors = new Float32Array(data.length * 3);
+    const sizes = new Float32Array(data.length);
+
+    const c = new THREE.Color();
+    for (let i=0;i<data.length;i++){
+      const d = data[i];
+      positions[i*3+0] = d.x;
+      positions[i*3+1] = d.y;
+      positions[i*3+2] = d.z;
+
+      c.set((POPS[coerceCluster6(d.cluster6)] || POPS[0]).color);
+      colors[i*3+0] = c.r;
+      colors[i*3+1] = c.g;
+      colors[i*3+2] = c.b;
+
+      sizes[i] = 1.0;
+    }
+
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geom.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geom.setAttribute("size", new THREE.BufferAttribute(sizes, 1)); // not used by PointsMaterial, kept for future shader upgrades
+
+    // sprite texture (procedural)
+    const canvas = document.createElement("canvas");
+    canvas.width = 64; canvas.height = 64;
+    const ctx = canvas.getContext("2d");
+    const grd = ctx.createRadialGradient(32,32,2,32,32,26);
+    grd.addColorStop(0, "rgba(255,255,255,1)");
+    grd.addColorStop(0.25, "rgba(255,255,255,0.9)");
+    grd.addColorStop(0.55, "rgba(255,255,255,0.35)");
+    grd.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(32,32, 30, 0, Math.PI*2);
+    ctx.fill();
+    const sprite = new THREE.CanvasTexture(canvas);
+
+    const mat = new THREE.PointsMaterial({
+      size: IS_PHONE ? 3.0 : (IS_MOBILE ? 2.1 : 1.7),
+      vertexColors: true,
+      map: sprite,
+      transparent: true,
+      alphaTest: 0.18,
+      depthWrite: false
+    });
+
+    points = new THREE.Points(geom, mat);
+    scene.add(points);
+
+    // stash mapping from point index -> object in filtered dataset
+    points.userData.filtered = data;
+    // keep an immutable copy of per-point colors so we can temporarily dim/focus on selection
+    points.userData.baseColors = colors.slice();
+
+    countPill.textContent = data.length.toLocaleString() + " points";
+
+    // update match list + optionally auto-center when filters are active
+    updateMatchList();
+    if (autoFocusFilter && autoFocusFilter.checked && (FILTERS.cluster6 !== "" || FILTERS.orgSlug !== "") && data.length){
+      // keep the current selection centered if it's still in the filtered set; otherwise center on all matches
+      if (currentPickIndex < 0) centerOnMatches();
+    }
+
+
+    // if current selection is filtered away, clear it
+    if (currentPickIndex >= 0) {
+      const cur = points.userData.filtered[currentPickIndex];
+      if (!cur) clearSelection();
+    }
+  }
+
+  // --- Interaction ---
+  function onResize(){
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    // keep pixel ratio capped (important on iPhone DPR=3)
+    const dpr = window.devicePixelRatio || 1;
+    const cap = IS_PHONE ? 1.35 : (IS_MOBILE ? 1.6 : 2);
+    renderer.setPixelRatio(Math.min(dpr, cap));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }
+
+  function setTooltip(show, x=0, y=0, html=""){
+    if (!show) { tooltip.style.display="none"; return; }
+    tooltip.style.display="block";
+    tooltip.style.left = (x + 12) + "px";
+    tooltip.style.top  = (y + 12) + "px";
+    tooltip.innerHTML = html;
+  }
+
+  let lastHoverIndex = -1;
+  function onMouseMove(ev){
+    if (!points) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    const mx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+    const my = -(((ev.clientY - rect.top) / rect.height) * 2 - 1);
+
+    raycaster.setFromCamera({x:mx, y:my}, camera);
+    const hits = raycaster.intersectObject(points);
+    if (!hits || hits.length === 0) {
+      lastHoverIndex = -1;
+      setTooltip(false);
+      return;
+    }
+    const idx = hits[0].index;
+    if (idx === undefined || idx === null) { setTooltip(false); return; }
+    lastHoverIndex = idx;
+    const d = points.userData.filtered[idx];
+    if (!d) { setTooltip(false); return; }
+    setTooltip(true, ev.clientX, ev.clientY,
+      `<div style="font-weight:800;margin-bottom:3px;">${escapeHtml(d.name)}</div>
+       <div style="color:rgba(255,255,255,0.74);font-size:12px;">${escapeHtml(d.org)}</div>
+       <div style="color:rgba(255,255,255,0.55);font-size:12px;">${d.id}  -  sub-pop ${coerceCluster6(d.cluster6)+1}</div>`
+    );
+  }
+
+
+  function pickIndexAtClientXY(clientX, clientY){
+    if (!points) return -1;
+    const rect = renderer.domElement.getBoundingClientRect();
+    const mx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const my = -(((clientY - rect.top) / rect.height) * 2 - 1);
+
+    raycaster.setFromCamera({x:mx, y:my}, camera);
+    const hits = raycaster.intersectObject(points);
+    if (hits && hits.length) return hits[0].index;
+
+    // Phone assist: if the ray misses a tiny point, pick the nearest projected point within a pixel radius.
+    if (IS_PHONE && points.geometry && points.geometry.getAttribute && points.userData.filtered) {
+      const pos = points.geometry.getAttribute('position');
+      if (!pos) return -1;
+      const n = pos.count;
+      // Safety: avoid O(n) search on very large datasets.
+      if (n > 40000) return -1;
+
+      const radius = 54; // px
+      const r2 = radius * radius;
+      let best = -1;
+      let bestD = r2;
+      const v = new THREE.Vector3();
+      for (let i=0; i<n; i++){
+        v.fromBufferAttribute(pos, i);
+        v.applyMatrix4(points.matrixWorld);
+        v.project(camera);
+        // behind camera
+        if (v.z > 1) continue;
+        const sx = (v.x * 0.5 + 0.5) * rect.width + rect.left;
+        const sy = (-v.y * 0.5 + 0.5) * rect.height + rect.top;
+        const dx = sx - clientX;
+        const dy = sy - clientY;
+        const dd = dx*dx + dy*dy;
+        if (dd < bestD){ bestD = dd; best = i; }
+      }
+      return best;
+    }
+
+    return -1;
+  }
+
+  function pickAndSelect(clientX, clientY){
+    const idx = pickIndexAtClientXY(clientX, clientY);
+    if (idx < 0) return;
+    const d = points.userData.filtered[idx];
+    if (!d) return;
+    selectByIndex(idx, true);
+    // mark hint as seen
+    try{ localStorage.setItem('ocg_seen_mobile_hint','1'); }catch(e){}
+    if (mobileHint) mobileHint.style.display = 'none';
+  }
+
+  
+
+function setSheetVisible(on){
+  if (!mobileSheet) return;
+  mobileSheet.style.display = on ? 'block' : 'none';
+  document.body.classList.toggle('sheet-open', !!on);
+}
+
+function updateMobileSheet(center, rel){
+  if (!IS_PHONE || !mobileSheet) return;
+  if (!center) { setSheetVisible(false); return; }
+  setSheetVisible(true);
+  if (msTitle) msTitle.textContent = String(center.name || '-');
+  const org = String(center.org || '').trim();
+  const sub = String(primaryLabel(center).label || '').trim();
+  const meta = org ? (org + (sub ? (' • ' + sub) : '')) : (sub || '');
+  if (msMeta) msMeta.textContent = meta || '-';
+
+  if (msLabels) msLabels.textContent = showLabels ? 'Labels: On' : 'Labels: Off';
+
+  if (msNeighbors){
+    msNeighbors.innerHTML = '';
+    const list = Array.isArray(rel) ? rel.slice(0, maxNeighbors) : [];
+    for (const r of list){
+      const it = r.item;
+      if (!it) continue;
+      const b = document.createElement('button');
+      b.className = 'nBtn';
+      const pct = (typeof r.similarity === 'number') ? r.similarity : (typeof r.score === 'number' ? r.score : null);
+      const pctTxt = (pct != null) ? (Math.round(pct * 10) / 10) + '%' : '';
+      b.innerHTML = `<span class="nm">${escapeHtml(String(it.name||'-'))}</span>` + (pctTxt ? ` <span class="pct">${escapeHtml(pctTxt)}</span>` : '');
+      b.addEventListener('click', (e)=>{
+        e.preventDefault();
+        const idx = indexOfId(it.id);
+        if (idx >= 0) selectByIndex(idx, true);
+      });
+      msNeighbors.appendChild(b);
+    }
+  }
+}
+// Robust tap-to-select (works reliably with OrbitControls on iOS)
+  let tapState = null;
+  function setupTapToSelect(el){
+    el.addEventListener('pointerdown', (e)=>{
+      // Only track taps for touch/pen; mouse click still works via pointerup gate.
+      tapState = { x:e.clientX, y:e.clientY, t: performance.now(), id: e.pointerId };
+    }, {passive:true});
+
+    el.addEventListener('pointerup', (e)=>{
+      if (!tapState || e.pointerId !== tapState.id) return;
+      const dt = performance.now() - tapState.t;
+      const dx = e.clientX - tapState.x;
+      const dy = e.clientY - tapState.y;
+      const moved2 = dx*dx + dy*dy;
+      tapState = null;
+
+      // Treat as a tap if it was quick and didn't move much
+      if (dt < 700 && moved2 < 144) {
+        pickAndSelect(e.clientX, e.clientY);
+      }
+    }, {passive:true});
+
+    el.addEventListener('pointercancel', ()=>{ tapState = null; }, {passive:true});
+  }
+
+  // --- Search UI ---
+  function showResults(list){
+    if (!list || list.length === 0) { results.style.display="none"; results.innerHTML=""; return; }
+    results.style.display="block";
+    results.innerHTML = "";
+    list.forEach(item=>{
+      const b = document.createElement("button");
+      b.innerHTML = `
+        <span>
+          <div style="font-weight:800">${escapeHtml(item.name)}</div>
+          <div style="font-size:12px; color: rgba(255,255,255,0.65)">${escapeHtml(item.org)}</div>
+        </span>
+        <span style="font-size:12px; color: rgba(255,255,255,0.55)">sub-pop ${coerceCluster6(item.cluster6)+1}</span>
+      `;
+      b.addEventListener("mouseenter", ()=> setHoverById(item.id));
+      b.addEventListener("mouseleave", clearHover);
+      b.addEventListener("click", ()=>{
+        results.style.display="none";
+        q.value="";
+        // Might be filtered away; temporarily clear filters to ensure select works
+        const idx = indexOfId(item.id);
+        if (idx >= 0) selectByIndex(idx, true);
+        else {
+          // clear filters and rebuild, then select
+          FILTERS = {cluster6:"", orgSlug:""};
+          clusterSel.value = "";
+          orgSel.value = "";
+          rebuildPoints();
+          const idx2 = indexOfId(item.id);
+          if (idx2 >= 0) selectByIndex(idx2, true);
+        }
+      });
+      results.appendChild(b);
+    });
+  }
+
+  function doSearch(text){
+    const t = (text || "").trim().toLowerCase();
+    if (t.length < 2) return showResults([]);
+    const data = points.userData.filtered || filteredData();
+    const hits = [];
+    for (let i=0;i<data.length;i++){
+      const d = data[i];
+      const nm = d.nameLc || (d.name || "").toLowerCase();
+      let score = 0;
+      if (nm.includes(t)) score += 2;
+      if (nm.startsWith(t)) score += 2;
+      const og = d.orgLc || (d.org || "").toLowerCase();
+      if (og.includes(t)) score += 1;
+      if (score > 0) hits.push({d, score});
+    }
+    hits.sort((a,b)=>b.score-a.score || a.d.name.localeCompare(b.d.name));
+    showResults(hits.slice(0, 18).map(x=>x.d));
+  }
+
+  q.addEventListener("input", (e)=>doSearch(e.target.value));
+  q.addEventListener("keydown", (e)=>{
+    if (e.key === "Escape") { q.value=""; showResults([]); }
+  });
+
+  document.addEventListener("keydown", (e)=>{
+    if (e.key === "Escape"){
+      const anyPanel = document.body.classList.contains("panel-filters") || document.body.classList.contains("panel-report");
+      if (anyPanel){ closePanels(); return; }
+      // If search results are open, close them first
+      if (results && results.style.display === "block"){ showResults([]); return; }
+      // Otherwise clear selection
+      if (currentPickIndex >= 0) clearSelection();
+    }
+    if (e.key === "/" && document.activeElement !== q){
+      e.preventDefault();
+      q.focus();
+    }
+  });
+  document.addEventListener("click", (e)=>{
+    if (!e.target.closest(".search")) showResults([]);
+  });
+
+
+  // --- Neighbor links + labels (selection visuals) ---
+  function setNeighborLinks(center, rel){
+    // Always-on nearest-neighbor links for the currently selected point.
+    if (!center || !rel || !rel.length){
+      neighborLines.visible = false;
+      neighborLinesGeom.setDrawRange(0,0);
+      if (neighborTubes){
+        neighborTubes.count = 0;
+        neighborTubes.visible = false;
+        neighborTubes.instanceMatrix.needsUpdate = true;
+        if (neighborTubes.instanceColor) neighborTubes.instanceColor.needsUpdate = true;
+      }
+      return;
+    }
+
+    const segs = Math.min(rel.length, maxNeighbors);
+    const needed = segs * 2;      // vertices
+    const desired = needed * 3;   // floats
+
+    // positions
+    let posAttr = neighborLinesGeom.getAttribute("position");
+    if (!posAttr || posAttr.array.length !== desired){
+      neighborLinesGeom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(desired), 3));
+      posAttr = neighborLinesGeom.getAttribute("position");
+    }
+
+    // per-vertex colors (simulate distance fade)
+    let colAttr = neighborLinesGeom.getAttribute("color");
+    if (!colAttr || colAttr.array.length !== desired){
+      neighborLinesGeom.setAttribute("color", new THREE.BufferAttribute(new Float32Array(desired), 3));
+      colAttr = neighborLinesGeom.getAttribute("color");
+    }
+
+    const dists = rel.slice(0, segs).map(r=>r.dist);
+    const dMin = Math.min.apply(null, dists);
+    const dMax = Math.max.apply(null, dists);
+    const denom = (dMax - dMin) || 1;
+
+    const baseLine = new THREE.Color(0xffffff);
+    const baseTube = new THREE.Color(0xbfe6ff);
+
+    // Use world coords (in case the points group is ever transformed)
+    const cWorld = tempVec3.set(center.x, center.y, center.z).applyMatrix4(points.matrixWorld);
+
+    for (let i=0; i<segs; i++){
+      const it = rel[i].item;
+      const nWorld = tempVec3b.set(it.x, it.y, it.z).applyMatrix4(points.matrixWorld);
+      const a = i*2;
+
+      // position
+      posAttr.setXYZ(a+0, cWorld.x, cWorld.y, cWorld.z);
+      posAttr.setXYZ(a+1, nWorld.x, nWorld.y, nWorld.z);
+
+      // distance fade (closer => brighter)
+      const t = (rel[i].dist - dMin) / denom;
+      const intensity = 0.25 + (1 - t) * 0.75;
+      const lc = baseLine.clone().multiplyScalar(intensity);
+      colAttr.setXYZ(a+0, lc.r, lc.g, lc.b);
+      colAttr.setXYZ(a+1, lc.r, lc.g, lc.b);
+
+      // tubes (thicker + brighter for closer neighbors)
+      if (neighborTubes){
+        tubeDir.subVectors(nWorld, cWorld);
+        const len = tubeDir.length();
+        if (len > 1e-6){
+          tubeMid.addVectors(cWorld, nWorld).multiplyScalar(0.5);
+          tubeQuat.setFromUnitVectors(tubeUp, tubeDir.normalize());
+
+          const s = 0.70 + intensity * 0.60; // thickness scaling
+          tubeScale.set(s, len, s);
+          tubeMat4.compose(tubeMid, tubeQuat, tubeScale);
+          neighborTubes.setMatrixAt(i, tubeMat4);
+
+          const tc = baseTube.clone().multiplyScalar(0.45 + intensity*0.55);
+          neighborTubes.setColorAt(i, tc);
+        }
+      }
+    }
+
+    posAttr.needsUpdate = true;
+    colAttr.needsUpdate = true;
+    neighborLinesGeom.setDrawRange(0, needed);
+    neighborLinesGeom.computeBoundingSphere();
+    neighborLines.visible = true;
+
+    if (neighborTubes){
+      neighborTubes.count = segs;
+      neighborTubes.visible = true;
+      neighborTubes.instanceMatrix.needsUpdate = true;
+      if (neighborTubes.instanceColor) neighborTubes.instanceColor.needsUpdate = true;
+    }
+
+    if (neighborMarkers){
+      neighborMarkers.count = segs;
+      neighborMarkers.visible = true;
+      for (let i=0; i<segs; i++){
+        const it = rel[i].item;
+        const nWorld = tempVec3b.set(it.x, it.y, it.z).applyMatrix4(points.matrixWorld);
+        tubeMat4.makeTranslation(nWorld.x, nWorld.y, nWorld.z);
+        neighborMarkers.setMatrixAt(i, tubeMat4);
+      }
+      neighborMarkers.instanceMatrix.needsUpdate = true;
+    }
+
+  }
+
+  function clearNeighborLinks(){
+    if (neighborLines) neighborLines.visible = false;
+    if (neighborTubes) { neighborTubes.count = 0; neighborTubes.visible = false; neighborTubes.instanceMatrix.needsUpdate = true; }
+    if (neighborMarkers){ neighborMarkers.count = 0; neighborMarkers.visible = false; neighborMarkers.instanceMatrix.needsUpdate = true; }
+  }
+
+  function clearLabels(){
+    if (labelLayer) labelLayer.innerHTML = "";
+    if (leaderLayer) leaderLayer.innerHTML = "";
+    labelItems = [];
+  }
+
+  function safeViewport(){
+    const rect = renderer.domElement.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    let left = 10, right = W - 10;
+    let top  = 10, bottom = H - 10;
+    try {
+      const lp = document.getElementById('leftPanel');
+      const rp = document.getElementById('rightPanel');
+      const tb = document.querySelector('.topbar');
+      if (lp){ const r = lp.getBoundingClientRect(); left = Math.max(left, r.right + 10); }
+      if (rp){ const r = rp.getBoundingClientRect(); right = Math.min(right, r.left - 10); }
+      if (tb){ const r = tb.getBoundingClientRect(); top = Math.max(top, r.bottom + 10); }
+      if (right - left < 140){ left = 10; right = W - 10; }
+    } catch(e){}
+    const cx = (left + right) / 2;
+    const cy = (top + bottom) / 2;
+    return { W, H, left, right, top, bottom, cx, cy };
+  }
+
+
+  function restorePointColors(){
+    if (!points) return;
+    const base = points.userData && points.userData.baseColors;
+    const attr = points.geometry && points.geometry.getAttribute("color");
+    if (!base || !attr) return;
+    attr.array.set(base);
+    attr.needsUpdate = true;
+  }
+
+  function applyPointFocus(centerIdx, rel){
+    if (!points) return;
+    const base = points.userData && points.userData.baseColors;
+    const attr = points.geometry && points.geometry.getAttribute("color");
+    if (!base || !attr) return;
+
+    const hi = new Set();
+    if (typeof centerIdx === "number" && centerIdx >= 0) hi.add(centerIdx);
+
+    const lim = Math.min((rel && rel.length) ? rel.length : 0, maxNeighbors);
+    for (let i=0; i<lim; i++){
+      const id = rel[i].item && rel[i].item.id;
+      if (!id) continue;
+      const nIdx = (rel[i] && typeof rel[i].index === 'number') ? rel[i].index : indexOfId(id);
+      if (nIdx >= 0) hi.add(nIdx);
+    }
+
+    const arr = attr.array;
+    const dim = 0.30; // medium fade for non-neighbors
+
+    for (let i=0; i<points.userData.filtered.length; i++){
+      const br = base[i*3+0], bg = base[i*3+1], bb = base[i*3+2];
+      if (hi.has(i)){
+        const boost = (i === centerIdx) ? 1.28 : 1.10;
+        arr[i*3+0] = Math.min(1, br*boost + 0.02);
+        arr[i*3+1] = Math.min(1, bg*boost + 0.02);
+        arr[i*3+2] = Math.min(1, bb*boost + 0.02);
+      } else {
+        arr[i*3+0] = br * dim;
+        arr[i*3+1] = bg * dim;
+        arr[i*3+2] = bb * dim;
+      }
+    }
+    attr.needsUpdate = true;
+  }
+
+    function setLabels(center, rel){
+    labelLayer.innerHTML = "";
+    if (leaderLayer) leaderLayer.innerHTML = "";
+    labelItems = [];
+    if (!showLabels || !center) return;
+
+    const list = [center, ...rel.slice(0, maxNeighbors).map(r=>r.item)];
+
+    // If multiple neighbors share the same name, add a small disambiguator (and show org on those only)
+    const nameCounts = {};
+    for (const it of list){
+      const nm = String(it && it.name ? it.name : "");
+      nameCounts[nm] = (nameCounts[nm] || 0) + 1;
+    }
+    const nameSeen = {};
+
+    list.forEach((it, idx)=>{
+      const d = document.createElement("div");
+      d.className = "labelTag " + (idx===0 ? "center" : "neighbor");
+
+      const nmRaw = String(it.name || "");
+      const isDup = (idx !== 0) && (nameCounts[nmRaw] > 1);
+      if (isDup) d.classList.add("dup");
+      if (isDup) nameSeen[nmRaw] = (nameSeen[nmRaw] || 0) + 1;
+      const nmShown = isDup ? (nmRaw + " #" + nameSeen[nmRaw]) : nmRaw;
+      const k = coerceCluster6(it.cluster6);
+      const c = POPS[k]?.color || "rgba(255,255,255,0.35)";
+      d.style.borderLeft = (idx===0 ? "5px" : "4px") + " solid " + c;
+
+      let sub = primaryLabel(it).label;
+      if (idx !== 0){
+        sub = isDup ? (String(it.org || primaryLabel(it).label || "").trim()) : "";
+      }
+
+      d.innerHTML =
+        `<div class="nm">${escapeHtml(nmShown)}</div>` +
+        `<div class="sub">${escapeHtml(sub)}</div>`;
+
+      labelLayer.appendChild(d);
+
+      let lineEl = null;
+      if (leaderLayer){
+        lineEl = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        lineEl.setAttribute("class", idx===0 ? "center" : "neighbor");
+        leaderLayer.appendChild(lineEl);
+      }
+
+      labelItems.push({item: it, el: d, lineEl, x: it.x, y: it.y, z: it.z, idx});
+    });
+  }
+
+  function updateLabelPositions(){
+    if (!showLabels || labelItems.length === 0) return;
+    if (IS_PHONE && isInteracting) return;
+
+    // Labels are expensive (projection + collision), so throttle a bit—especially on phones.
+    if (labelLayer && labelLayer.style.display === "none") return;
+    const now = performance.now();
+    const minDt = IS_MOBILE ? 48 : 28; // ~20fps mobile, ~35fps desktop
+    if ((now - lastLabelUpdate) < minDt) return;
+    lastLabelUpdate = now;
+
+    const vp = safeViewport();
+    const W = vp.W, H = vp.H;
+    const leftBound = vp.left, rightBound = vp.right;
+    const topBound = vp.top, bottomBound = vp.bottom;
+    const freeCX = vp.cx, freeCY = vp.cy;
+    const anchorY = 1.10; // matches translateY(-110%)
+
+    if (leaderLayer){
+      leaderLayer.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      leaderLayer.setAttribute("width", W);
+      leaderLayer.setAttribute("height", H);
+    }
+
+    // Project 3D positions into screen space (per-item anchors)
+    const proj = labelItems.map(it=>{
+      const v = new THREE.Vector3(it.x, it.y, it.z).project(camera);
+      return { x: (v.x*0.5 + 0.5) * W, y: (-v.y*0.5 + 0.5) * H };
+    });
+
+    // Helper: get label sizes
+    const sizes = labelItems.map(it=>({
+      w: Math.max(120, it.el.offsetWidth || 160),
+      h: Math.max(32,  it.el.offsetHeight || 40)
+    }));
+
+    // Desired label positions:
+    // - If neighbors collapse into a tight on-screen cluster, switch to a ring/spiral
+    //   layout around the selection (leader lines preserve association).
+    // - Otherwise, keep labels closer to their own dots.
+    const desired = new Array(proj.length);
+    desired[0] = { x: proj[0].x, y: proj[0].y - 30 };
+
+    const centerP = proj[0];
+    // Bias the layout center slightly toward the "safe" viewport center (between panels).
+    const ringCenter = {
+      x: centerP.x * 0.72 + freeCX * 0.28,
+      y: centerP.y * 0.82 + freeCY * 0.18,
+    };
+
+    const info = [];
+    const dists = [];
+    for (let i=1; i<proj.length; i++){
+      const dx = proj[i].x - centerP.x;
+      const dy = proj[i].y - centerP.y;
+      const dist = Math.hypot(dx,dy);
+      const angle = Math.atan2(dy,dx);
+      info.push({ i, dx, dy, dist, angle });
+      dists.push(dist);
+    }
+    info.sort((a,b)=>a.angle - b.angle);
+
+    let medianDist = 999;
+    if (dists.length){
+      const s = dists.slice().sort((a,b)=>a-b);
+      medianDist = s[(s.length/2)|0];
+    }
+    const tight = (medianDist < 105) || (info.length >= 10 && medianDist < 125);
+
+    const avgW = info.length
+      ? (info.reduce((acc,o)=>acc + (sizes[o.i].w || 160), 0) / info.length)
+      : 160;
+
+    if (tight){
+      const nN = info.length;
+      const ringCount = (nN <= 6) ? 1 : (nN <= 12) ? 2 : 3;
+      const baseR = 132 + avgW * 0.16;
+      const gapR  = 54  + avgW * 0.08;
+      const baseAngle = Math.atan2(freeCY - centerP.y, freeCX - centerP.x) - Math.PI/2;
+      const step = (Math.PI*2) / Math.max(1, nN);
+
+      for (let rank=0; rank<nN; rank++){
+        const { i } = info[rank];
+        const ang = baseAngle + rank * step;
+        const ring = rank % ringCount; // interleave rings to avoid stacking
+        const radius = baseR + ring * gapR;
+        const jitter = ((rank % 2 === 0) ? 1 : -1) * (ring ? 9 : 5);
+        desired[i] = {
+          x: ringCenter.x + Math.cos(ang) * radius,
+          y: ringCenter.y + Math.sin(ang) * radius + jitter
+        };
+      }
+    } else {
+      const innerCount = Math.min(6, info.length);
+      const INNER_R = 118 + avgW * 0.10;
+      const OUTER_R = 176 + avgW * 0.10;
+
+      for (let rank=0; rank<info.length; rank++){
+        const { i, dx, dy, dist, angle } = info[rank];
+        const len = dist || 1;
+        const ux = dx/len, uy = dy/len;
+
+        const dotPos = { x: proj[i].x + ux*16, y: proj[i].y + uy*16 };
+
+        const ring = (rank < innerCount) ? 0 : 1;
+        const radius = ring ? OUTER_R : INNER_R;
+        const jitter = ((rank % 2 === 0) ? 1 : -1) * (ring ? 10 : 7);
+        const ringPos = { x: ringCenter.x + Math.cos(angle)*radius, y: ringCenter.y + Math.sin(angle)*radius + jitter };
+
+        const t = Math.max(0, Math.min(1, (dist - 75) / 170));
+        desired[i] = {
+          x: ringPos.x * (1-t) + dotPos.x * t,
+          y: ringPos.y * (1-t) + dotPos.y * t
+        };
+      }
+    }
+
+    // Start at desired
+    const screens = desired.map(p=>({x:p.x, y:p.y}));
+
+    function rectOf(i){
+      const w = sizes[i].w, h = sizes[i].h;
+      const l = screens[i].x - w/2;
+      const t = screens[i].y - anchorY*h;
+      return {l, r: l+w, t, b: t+h};
+    }
+    function overlaps(a,b){
+      return !(a.r < b.l || a.l > b.r || a.b < b.t || a.t > b.b);
+    }
+
+    // --- Collision resolution (screen-space repulsion) with a gentle spring back to anchors
+    const n = screens.length;
+    const iterMax = IS_MOBILE ? 18 : 26;
+    for (let iter=0; iter<iterMax; iter++){
+      let anyOverlap = false;
+      for (let i=0; i<n; i++){
+        for (let j=i+1; j<n; j++){
+          const a = rectOf(i);
+          const b = rectOf(j);
+          if (!overlaps(a,b)) continue;
+          anyOverlap = true;
+
+          const dx = screens[j].x - screens[i].x;
+          const dy = screens[j].y - screens[i].y;
+          const len = Math.hypot(dx,dy) || 1;
+
+          // approximate overlap magnitude (px)
+          const ox = Math.min(a.r - b.l, b.r - a.l);
+          const oy = Math.min(a.b - b.t, b.b - a.t);
+          const overlapAmt = Math.max(ox, oy);
+          const push = Math.min(28, 4 + overlapAmt * 0.55);
+
+          // Keep the selected label mostly stable; push neighbors away more than the center
+          if (i === 0){
+            screens[j].x += (dx/len) * push;
+            screens[j].y += (dy/len) * push;
+          } else if (j === 0){
+            screens[i].x -= (dx/len) * push;
+            screens[i].y -= (dy/len) * push;
+          } else {
+            screens[i].x -= (dx/len) * push * 0.5;
+            screens[i].y -= (dy/len) * push * 0.5;
+            screens[j].x += (dx/len) * push * 0.5;
+            screens[j].y += (dy/len) * push * 0.5;
+          }
+        }
+      }
+
+      // spring: keep labels close to their intended anchors (so they don't float away)
+      for (let i=0; i<n; i++){
+        const k = (i===0) ? 0.06 : 0.10;
+        screens[i].x = screens[i].x * (1-k) + desired[i].x * k;
+        screens[i].y = screens[i].y * (1-k) + desired[i].y * k;
+      }
+
+      if (!anyOverlap && iter > 4) break;
+    }
+
+    // Clamp to safe bounds (account for label size)
+    const margin = 8;
+    for (let i=0; i<n; i++){
+      const w = sizes[i].w, h = sizes[i].h;
+      const minX = leftBound + margin + w/2;
+      const maxX = rightBound - margin - w/2;
+      const minY = topBound + margin + anchorY*h;
+      const maxY = bottomBound - margin;
+
+      screens[i].x = Math.max(minX, Math.min(maxX, screens[i].x));
+      screens[i].y = Math.max(minY, Math.min(maxY, screens[i].y));
+
+      labelItems[i].el.style.left = screens[i].x + 'px';
+      labelItems[i].el.style.top  = screens[i].y + 'px';
+
+      if (leaderLayer && labelItems[i].lineEl){
+        const x1 = proj[i].x, y1 = proj[i].y;
+        const x2 = screens[i].x;
+        const y2 = screens[i].y - (sizes[i].h * 0.10);
+        labelItems[i].lineEl.setAttribute("x1", x1);
+        labelItems[i].lineEl.setAttribute("y1", y1);
+        labelItems[i].lineEl.setAttribute("x2", x2);
+        labelItems[i].lineEl.setAttribute("y2", y2);
+      }
+    }
+  }
+
+  // --- Report UI ---
+  function setHoverById(id){
+    if (!points) return;
+
+    // highlight dot in 3D
+    if (hoverMarker){
+      const idx = indexOfId(id);
+      if (idx >= 0){
+        const d = points.userData.filtered[idx];
+        if (d){
+          hoverMarker.position.set(d.x, d.y, d.z);
+          hoverMarker.visible = true;
+        } else {
+          hoverMarker.visible = false;
+        }
+      } else {
+        hoverMarker.visible = false;
+      }
+    }
+
+    // highlight corresponding floating label + leader line (if currently shown)
+    if (labelItems && labelItems.length){
+      for (const li of labelItems){
+        const on = (li.item && li.item.id === id);
+        if (li.el) li.el.classList.toggle("hovered", on);
+        if (li.lineEl) li.lineEl.classList.toggle("hovered", on);
+      }
+    }
+  }
+  function clearHover(){
+    if (hoverMarker) hoverMarker.visible = false;
+    if (labelItems && labelItems.length){
+      for (const li of labelItems){
+        if (li.el) li.el.classList.remove("hovered");
+        if (li.lineEl) li.lineEl.classList.remove("hovered");
+      }
+    }
+  }
+
+  function clearSelection(){
+    currentPickIndex = -1;
+    marker.visible = false;
+    if (aura) aura.visible = false;
+    clearNeighborLinks();
+    clearLabels();
+    restorePointColors();
+    location.hash = "";
+    report.style.display = "none";
+    reportEmpty.style.display = "block";
+    if (miniReport) miniReport.style.display = 'none';
+    lastSel = null;
+    if (mobileSheet) { mobileSheet.style.display = 'none'; document.body.classList.remove('sheet-open'); }
+    try { closePanels(); } catch(e) {}
+  }
+
+  function setHash(id){
+    location.hash = "id=" + encodeURIComponent(id);
+  }
+
+  function selectByIndex(idx, fly){
+    currentPickIndex = idx;
+    const d = points.userData.filtered[idx];
+    if (!d) return;
+
+    // marker
+    marker.position.set(d.x, d.y, d.z);
+    marker.visible = true;
+
+    // report
+    reportEmpty.style.display = "none";
+    report.style.display = "block";
+    $("rName").textContent = d.name;
+    $("rOrg").textContent  = d.org;
+    $("rId").textContent   = d.id + " - " + d.orgSlug;
+    const __k = coerceCluster6(d.cluster6);
+    const __primary = (d.primary_subpop && String(d.primary_subpop).trim() && String(d.primary_subpop).toLowerCase() !== "unknown")
+      ? String(d.primary_subpop)
+      : (POPS[__k]?.name || ("Sub-pop " + (__k+1)));
+    $("rCluster").textContent = __primary;
+    $("rNeighbors").textContent = "--";
+
+    // donut + legend (always draw something)
+    let adm = d.admixture;
+    if (!Array.isArray(adm) || adm.length < 6) {
+      adm = [0,0,0,0,0,0];
+      adm[__k] = 1;
+    }
+    drawDonut(adm);
+
+    // nearest neighbors (computed on filtered dataset)
+    const rel = nearestNeighbors(d, maxNeighbors, idx);
+    $("rNeighbors").textContent = String(rel.length);
+    renderRelatives(rel);
+
+    // selection aura (scale based on neighbor spread)
+    if (aura){
+      let avg = 0;
+      const lim = Math.min(rel.length, maxNeighbors);
+      for (let i=0; i<lim; i++){
+        const it = rel[i].item;
+        const dx = it.x - d.x, dy = it.y - d.y, dz = it.z - d.z;
+        avg += Math.sqrt(dx*dx + dy*dy + dz*dz);
+      }
+      avg = lim ? (avg / lim) : 6;
+      const radius = Math.max(2.6, Math.min(9.0, avg * 0.65));
+      aura.position.copy(marker.position);
+      aura.scale.set(radius*2, radius*2, 1);
+      aura.visible = true;
+    }
+
+    // reduce clutter by dimming non-neighbors when a point is selected
+    applyPointFocus(idx, rel);
+
+    setNeighborLinks(d, rel);
+    try{ setLabels(d, rel); }catch(e){}
+
+lastSel = { center: d, rel: rel };
+try{ updateMobileSheet(d, rel); }catch(e){}
+
+    // Mobile mini-report keeps the experience from feeling "empty" even if panels are closed.
+    if (IS_PHONE && miniReport){
+      if (mName) mName.textContent = String(d.name || '-');
+      const org = String(d.org || '').trim();
+      const sub = String(primaryLabel(d).label || '').trim();
+      const meta = org ? (org + (sub ? (' • ' + sub) : '')) : (sub || '');
+      if (mMeta) mMeta.textContent = meta;
+      miniReport.style.display = 'block';
+    }
+
+    // deep link
+    setHash(d.id);
+
+    if (fly) flyTo(d.x, d.y, d.z, rel);
+
+    // Mobile: automatically open the report drawer so selection feels complete.
+    if (IS_MOBILE) { try { openPanel("report"); } catch(e){} try { setTimeout(()=>openPanel("report"), 220); } catch(e){} }
+  }
+
+  if (shareBtn){
+    shareBtn.addEventListener("click", async ()=>{
+      const url = location.href;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          shareBtn.textContent = "Copied!";
+          setTimeout(()=>shareBtn.textContent="Copy link", 900);
+          return;
+        }
+      } catch(e){}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = url;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        shareBtn.textContent = "Copied!";
+        setTimeout(()=>shareBtn.textContent="Copy link", 900);
+      } catch(err){}
+    });
+  }
+
+  clearBtn.addEventListener("click", clearSelection);
+
+  function flyTo(x,y,z, relOrRadius){
+    // smooth animation over ~650ms
+    const start = {
+      px: camera.position.x, py: camera.position.y, pz: camera.position.z,
+      tx: controls.target.x, ty: controls.target.y, tz: controls.target.z
+    };
+
+    // Compute a "focus radius" when neighbors are provided, so we don't zoom in too far
+    // and accidentally make the selected point feel detached from its neighborhood.
+    let radius = null;
+    if (typeof relOrRadius === "number" && isFinite(relOrRadius)) {
+      radius = relOrRadius;
+    } else if (Array.isArray(relOrRadius)) {
+      let r = 0;
+      const lim = Math.min(relOrRadius.length, maxNeighbors || 12);
+      for (let i=0; i<lim; i++){
+        const o = relOrRadius[i] && relOrRadius[i].item;
+        if (!o) continue;
+        const dx = x - o.x, dy = y - o.y, dz = z - o.z;
+        const d = Math.sqrt(dx*dx + dy*dy + dz*dz);
+        if (d > r) r = d;
+      }
+      radius = r;
+    }
+
+    const startTarget = new THREE.Vector3(start.tx, start.ty, start.tz);
+    const startPos    = new THREE.Vector3(start.px, start.py, start.pz);
+    let dir = startPos.clone().sub(startTarget);
+    let curDist = dir.length();
+    if (curDist < 1e-6){ dir.set(0,0,1); curDist = 18; }
+    dir.normalize();
+
+    let dist = curDist;
+    if (radius != null){
+      // If neighbors are spread out, back the camera off so the group reads as a cluster.
+      dist = Math.max(curDist, 18, radius * 3.2 + 14);
+      dist = Math.min(dist, 180);
+    }
+
+    const endPos = new THREE.Vector3(x, y, z).add(dir.multiplyScalar(dist));
+    const end = {
+      px: endPos.x, py: endPos.y, pz: endPos.z,
+      tx: x, ty: y, tz: z
+    };
+
+    const t0 = performance.now();
+    const dur = 650;
+
+    function step(now){
+      const t = Math.min(1, (now - t0)/dur);
+      const ease = (t<0.5) ? (4*t*t*t) : (1 - Math.pow(-2*t+2,3)/2); // cubic in/out
+      camera.position.set(
+        lerp(start.px, end.px, ease),
+        lerp(start.py, end.py, ease),
+        lerp(start.pz, end.pz, ease)
+      );
+      controls.target.set(
+        lerp(start.tx, end.tx, ease),
+        lerp(start.ty, end.ty, ease),
+        lerp(start.tz, end.tz, ease)
+      );
+      controls.update();
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        panTargetToSafeCenter(x, y, z);
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function lerp(a,b,t){ return a + (b-a)*t; }
+
+  function panTargetToSafeCenter(tx, ty, tz){
+    if (!renderer || !camera || !controls) return;
+    const vp = safeViewport();
+    const W = vp.W, H = vp.H;
+    const desiredX = vp.cx;
+    const desiredY = vp.cy;
+
+    const target = new THREE.Vector3(tx, ty, tz);
+    const proj = target.clone().project(camera);
+    const sx = (proj.x*0.5 + 0.5) * W;
+    const sy = (-proj.y*0.5 + 0.5) * H;
+
+    let dxPx = desiredX - sx;
+    let dyPx = desiredY - sy;
+
+    // Avoid huge jumps; just nudge toward the safe center.
+    const limX = W * 0.28;
+    const limY = H * 0.28;
+    dxPx = Math.max(-limX, Math.min(limX, dxPx));
+    dyPx = Math.max(-limY, Math.min(limY, dyPx));
+
+    if (Math.abs(dxPx) < 2 && Math.abs(dyPx) < 2) return;
+
+    const dist = camera.position.distanceTo(target);
+    const fovV = THREE.MathUtils.degToRad(camera.fov);
+    const viewH = 2 * dist * Math.tan(fovV/2);
+    const viewW = viewH * camera.aspect;
+
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).normalize();
+    const up    = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+
+    const worldDX = (dxPx / W) * viewW;
+    const worldDY = (-dyPx / H) * viewH;
+
+    const offset = right.multiplyScalar(worldDX).add(up.multiplyScalar(worldDY));
+    camera.position.add(offset);
+    controls.target.add(offset);
+    controls.update();
+  }
+
+  function indexOfId(id){
+    try {
+      const m = points && points.userData && points.userData.idToIndex;
+      if (m && m.has(id)) return m.get(id);
+      const arr = points && points.userData && points.userData.filtered;
+      if (!arr) return -1;
+      for (let i=0;i<arr.length;i++){ if (arr[i].id === id) return i; }
+      return -1;
+    } catch(e){ return -1; }
+  }
+
+
+
+  function buildKDTreeFromPositions(posArray){
+    // posArray is a Float32Array of length N*3 (x,y,z)
+    const n = (posArray && posArray.length) ? (posArray.length / 3) : 0;
+    if (!n || n < 32) return null;
+
+    const indices = Array.from({length:n}, (_,i)=>i);
+
+    function build(idxs, depth){
+      if (!idxs || idxs.length === 0) return null;
+      const axis = depth % 3;
+      idxs.sort((a,b)=>posArray[a*3+axis] - posArray[b*3+axis]);
+      const mid = idxs.length >> 1;
+      const node = {
+        i: idxs[mid],
+        axis,
+        left: build(idxs.slice(0, mid), depth+1),
+        right: build(idxs.slice(mid+1), depth+1)
+      };
+      return node;
+    }
+
+    return { pos: posArray, root: build(indices, 0) };
+  }
+
+  function knnKD(tree, qx, qy, qz, k, excludeIdx){
+    const best = []; // sorted DESC by d2
+    let worst = Infinity;
+
+    function add(i, d2){
+      if (i === excludeIdx) return;
+      if (best.length < k){
+        best.push({i, d2});
+        best.sort((a,b)=>b.d2 - a.d2);
+        worst = best[0].d2;
+        return;
+      }
+      if (d2 >= worst) return;
+      best[0] = {i, d2};
+      best.sort((a,b)=>b.d2 - a.d2);
+      worst = best[0].d2;
+    }
+
+    function visit(node){
+      if (!node) return;
+      const i = node.i;
+      const px = tree.pos[i*3+0], py = tree.pos[i*3+1], pz = tree.pos[i*3+2];
+      const dx = qx - px, dy = qy - py, dz = qz - pz;
+      const d2 = dx*dx + dy*dy + dz*dz;
+      add(i, d2);
+
+      const axis = node.axis;
+      const diff = (axis===0) ? dx : (axis===1) ? dy : dz;
+      const near = (diff < 0) ? node.left : node.right;
+      const far  = (diff < 0) ? node.right : node.left;
+
+      visit(near);
+      if (best.length < k || (diff*diff) < worst) visit(far);
+    }
+
+    visit(tree.root);
+    best.sort((a,b)=>a.d2 - b.d2);
+    return best;
+  }
+
+  function nearestNeighbors(center, k, centerIdx){
+    const data = points && points.userData && points.userData.filtered ? points.userData.filtered : [];
+    const kk = Math.max(1, Math.min(64, k || 12));
+    if (!center || !data.length) return [];
+
+    const tree = points.userData && points.userData.kd;
+    let idxs;
+
+    if (tree){
+      idxs = knnKD(tree, center.x, center.y, center.z, kk+1, centerIdx);
+      // idxs is sorted by distance; may include self if excludeIdx didn't match
+      const rel = [];
+      for (const it of idxs){
+        if (it.i === centerIdx) continue;
+        const item = data[it.i];
+        if (!item || item.id === center.id) continue;
+        rel.push({ item, index: it.i, dist: Math.sqrt(it.d2) });
+        if (rel.length >= kk) break;
+      }
+      return rel;
+    }
+
+    // Fallback brute force (small datasets)
+    const out = [];
+    for (let i=0;i<data.length;i++){
+      if (i === centerIdx) continue;
+      const o = data[i];
+      if (o.id === center.id) continue;
+      const dx = center.x - o.x, dy = center.y - o.y, dz = center.z - o.z;
+      const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+      out.push({ item:o, index:i, dist });
+    }
+    out.sort((a,b)=>a.dist-b.dist);
+    return out.slice(0, kk);
+  }
+
+  function renderRelatives(rel){
+    const box = $("relList") || $("relatives");
+  if (!box) return;
+    box.innerHTML = "";
+    if (!rel || rel.length === 0) return;
+
+    // Convert raw embedding distance into a *relative* similarity score (0–100%)
+    // within this neighbor list. This is not an absolute genetic unit — it’s just
+    // a friendlier way to read "closer vs farther" on the current view.
+    const dists = rel.map(r => r.dist);
+    const dMin = Math.min.apply(null, dists);
+    const dMax = Math.max.apply(null, dists);
+    const denom = (dMax - dMin) || 1;
+
+    rel.forEach(r=>{
+      const b = document.createElement("button");
+      b.className = "btn secondary relBtn";
+      b.style.textAlign = "left";
+
+      const sim = 1 - ((r.dist - dMin) / denom);
+      const simPct = Math.max(0, Math.min(100, sim*100));
+
+      b.innerHTML = `
+        <div style="font-weight:800">${escapeHtml(r.item.name)}</div>
+        <div style="font-size:12px; color: rgba(255,255,255,0.62)">
+          ${escapeHtml(r.item.org)} • ${escapeHtml(primaryLabel(r.item).label)} • Similarity ${simPct.toFixed(1)}%
+        </div>
+      `;
+      b.addEventListener("click", ()=>{
+        const idx = indexOfId(r.item.id);
+        if (idx>=0) selectByIndex(idx, true);
+      });
+            b.addEventListener("mouseenter", ()=>{ setHoverById(item.id); });
+      b.addEventListener("mouseleave", ()=>{ clearHover(); });
+      box.appendChild(b);
+    });
+  }
+
+  function drawDonut(admix){
+    const c = $("donut");
+    const ctx = c.getContext("2d");
+    const w = c.width, h = c.height;
+    const cx = w/2, cy = h/2;
+    const rOuter = Math.min(w,h)*0.42;
+    const rInner = Math.min(w,h)*0.25;
+
+    ctx.clearRect(0,0,w,h);
+
+    // background
+    ctx.fillStyle = "rgba(0,0,0,0)";
+    ctx.fillRect(0,0,w,h);
+
+    // arcs
+    let a0 = -Math.PI/2;
+    for (let i=0;i<6;i++){
+      const frac = admix[i] || 0;
+      const a1 = a0 + frac*Math.PI*2;
+      if (frac > 0.002){
+        ctx.beginPath();
+        ctx.moveTo(cx,cy);
+        ctx.arc(cx,cy, rOuter, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = POPS[i].color;
+        ctx.fill();
+      }
+      a0 = a1;
+    }
+
+    // punch inner hole
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(cx,cy, rInner, 0, Math.PI*2);
+    ctx.fill();
+    ctx.globalCompositeOperation = "source-over";
+
+    // add subtle border + inner fill
+    ctx.beginPath();
+    ctx.arc(cx,cy, rInner, 0, Math.PI*2);
+    ctx.fillStyle = "rgba(8,10,18,0.95)";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(cx,cy, rOuter, 0, Math.PI*2);
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // legend
+    const leg = $("donutLegend");
+    leg.innerHTML = "";
+    const rows = [];
+    for (let i=0;i<6;i++){
+      rows.push({i, v: admix[i] || 0});
+    }
+    rows.sort((a,b)=>b.v-a.v);
+    rows.slice(0,6).forEach(r=>{
+      const div = document.createElement("div");
+      div.innerHTML = `<span class="badge"><span class="dot" style="background:${POPS[r.i].color};"></span>${escapeHtml(POPS[r.i].name)} <span class="muted">${(r.v*100).toFixed(1)}%</span></span>`;
+      leg.appendChild(div);
+    });
+  }
+
+  // --- Reset / filters ---
+  if (panelBackdrop){ panelBackdrop.addEventListener("click", closePanels); }
+  if (filtersBtn){ filtersBtn.addEventListener("click", ()=> openPanel("filters")); }
+  if (reportBtn){ reportBtn.addEventListener("click", ()=> openPanel("report")); }
+  if (mOpen){ mOpen.addEventListener('click', ()=> openPanel('report')); }
+  if (miniReport){ miniReport.addEventListener('click', (e)=>{ if(e.target===mClear) return; if(e.target===mOpen) return; openPanel('report'); }); }
+
+if (msReport){ msReport.addEventListener('click', (e)=>{ e.preventDefault(); try{ openPanel('report'); }catch(err){} }); }
+if (msClear){ msClear.addEventListener('click', (e)=>{ e.preventDefault(); clearSelection(); }); }
+if (msLabels){
+  msLabels.addEventListener('click', (e)=>{
+    e.preventDefault();
+    showLabels = !showLabels;
+    if (labelsToggle) labelsToggle.checked = showLabels;
+    if (labelLayer) labelLayer.style.display = showLabels ? 'block' : 'none';
+    if (leaderLayer) leaderLayer.style.display = showLabels ? 'block' : 'none';
+    if (lastSel && lastSel.center){
+      try{ setLabels(lastSel.center, lastSel.rel || []); }catch(err){}
+      try{ updateLabelPositions(); }catch(err){}
+    }
+    if (msLabels) msLabels.textContent = showLabels ? 'Labels: On' : 'Labels: Off';
+  });
+}
+
+  if (mClear){ mClear.addEventListener('click', (e)=>{ e.stopPropagation(); clearSelection(); }); }
+
+  resetBtn.addEventListener("click", ()=>{
+    clearSelection();
+    FILTERS = {cluster6:"", orgSlug:""};
+    clusterSel.value = "";
+    orgSel.value = "";
+    rebuildPoints();
+    flyTo(0,0,0);
+  });
+
+  clusterSel.addEventListener("change", ()=>{
+    FILTERS.cluster6 = clusterSel.value;
+    rebuildPoints();
+    showResults([]);
+  });
+  orgSel.addEventListener("change", ()=>{
+    FILTERS.orgSlug = orgSel.value;
+    rebuildPoints();
+    showResults([]);
+  });
+
+  if (focusFilteredBtn){
+    focusFilteredBtn.addEventListener("click", ()=>{
+      centerOnMatches();
+    });
+  }
+
+  // Remember / Forget controls
+  if (rememberData) {
+    rememberData.addEventListener("change", ()=>{
+      lsSet(LS_PREF_KEY, rememberData.checked ? "1" : "0");
+      if (!rememberData.checked) {
+        // do not delete the cache automatically, just disable auto-load
+        const has = !!lsGet(LS_DATA_KEY);
+        setSavedStatus(has ? "Saved dataset exists (auto-load disabled)" : "");
+      } else {
+        // try to restore immediately if there is a cache
+        tryRestoreSavedDataset();
+        // if we just restored, refresh UI and points
+        initFilters();
+        rebuildPoints();
+        clearSelection();
+        flyTo(0,0,0);
+      }
+    });
+  }
+
+  if (forgetDataBtn) {
+    forgetDataBtn.addEventListener("click", ()=>{
+      forgetSavedDataset();
+      if (rememberData) rememberData.checked = false;
+      lsSet(LS_PREF_KEY, "0");
+      setSavedStatus("Forgot saved dataset");
+    });
+  }
+
+  // Visual toggles
+  if (linksToggle) {
+    linksToggle.addEventListener("change", ()=>{
+      if (!neighborLines) return;
+      if (!linksToggle.checked) { clearNeighborLinks(); }
+      else if (currentPickIndex >= 0) {
+        const d = points.userData.filtered[currentPickIndex];
+        const rel = nearestNeighbors(d, maxNeighbors, currentPickIndex);
+        setNeighborLinks(d, rel);
+      }
+    });
+  }
+  if (labelsToggle) {
+    labelsToggle.addEventListener("change", ()=>{
+      showLabels = !!(labelsToggle && labelsToggle.checked);
+      if (labelLayer) labelLayer.style.display = (labelsToggle && labelsToggle.checked) ? "block" : "none";
+      if (currentPickIndex >= 0) {
+        const d = points.userData.filtered[currentPickIndex];
+        const rel = nearestNeighbors(d, maxNeighbors, currentPickIndex);
+        setLabels(d, rel);
+      } else {
+        clearLabels();
+      }
+    });
+  }
+
+  function coerceCluster6(v){
+    // Always return an integer 0..5, even if v is missing or a word like "Skunk"
+    const MAP = {
+      "skunk":0,
+      "berry":1,
+      "og kush":2,
+      "og":2,
+      "cbd":3,
+      "hemp":3,
+      "hemp/cbd":3,
+      "landrace":4,
+      "chem":5,
+    };
+    if (v === null || v === undefined) return 0;
+    if (typeof v === "number" && Number.isFinite(v)) return ((Math.floor(v)%6)+6)%6;
+
+    const s = String(v).trim().toLowerCase();
+    if (MAP[s] !== undefined) return MAP[s];
+
+    const n = parseInt(s, 10);
+    if (Number.isFinite(n)) return ((n%6)+6)%6;
+
+    return 0;
+  }
+
+// --- JSON loader ---
+  jsonFile.addEventListener("change", async (ev)=>{
+	    // NOTE: keep this as a normal JS string; an escaped quote here will break parsing on Safari/Chrome.
+	    setLoading(15, "Loading file…");
+    const file = ev?.target?.files?.[0];
+    if (!file) return;
+
+    // Some browsers can silence alert() if you previously clicked "Prevent this page from creating additional dialogs".
+    // So we ALWAYS write status into the UI.
+    if (jsonStatus) jsonStatus.textContent = `Loading: ${file.name} (${Math.round(file.size/1024)} KB)…`;
+
+    try {
+      let jsonText = await file.text();
+      // Strip UTF‑8 BOM if present
+      jsonText = jsonText.replace(/^\uFEFF/, "").trim();
+
+      // Parse flexibly: JSON, JSONL, or object-of-objects.
+      let raw;
+      try {
+        raw = JSON.parse(jsonText);
+      } catch (parseErr) {
+        // Try JSON Lines (one JSON object per line)
+        const lines = jsonText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const arr = [];
+        for (const ln of lines) {
+          try { arr.push(JSON.parse(ln)); } catch (_) {}
+        }
+        if (arr.length) {
+          raw = arr;
+        } else {
+          throw parseErr;
+        }
+      }
+
+      // Coerce to an array of point objects from a variety of JSON shapes
+      function coercePoints(root) {
+        // Handle JSON that's been stringified twice (top-level is a JSON string)
+        if (typeof root === "string") {
+          const s = root.trim();
+          if ((s.startsWith("{") && s.endsWith("}")) || (s.startsWith("[") && s.endsWith("]"))) {
+            try { return coercePoints(JSON.parse(s)); } catch (e) {}
+          }
+        }
+
+        if (Array.isArray(root)) {
+          if (root.length === 1 && Array.isArray(root[0])) return coercePoints(root[0]);
+          return root;
+        }
+
+        if (root && typeof root === "object") {
+          const preferred = ["data","points","entries","items","rows","samples","records"];
+          for (const k of preferred) {
+            if (Array.isArray(root[k])) return root[k];
+          }
+          // Some exports nest like { data: { points:[...] } }
+          for (const k of preferred) {
+            if (root[k] && typeof root[k] === "object") {
+              const v = coercePoints(root[k]);
+              if (Array.isArray(v)) return v;
+            }
+          }
+          // Single-key wrapper like { galaxy:[...] } or { embeddings:{...} }
+          const vals = Object.values(root);
+          if (vals.length === 1) {
+            const v = coercePoints(vals[0]);
+            if (Array.isArray(v)) return v;
+          }
+          // Dict-of-objects like { "id1": {...}, "id2": {...} }
+          const allObj = vals.length && vals.every(v => v && typeof v === "object" && !Array.isArray(v));
+          if (allObj) return vals;
+
+          // Last resort: search shallowly for an array of objects
+          const seen = new Set();
+          let level = [root];
+          for (let d = 0; d < 4; d++) {
+            const next = [];
+            for (const n of level) {
+              if (!n || typeof n !== "object") continue;
+              if (seen.has(n)) continue;
+              seen.add(n);
+              for (const v of Object.values(n)) {
+                if (Array.isArray(v) && v.length && typeof v[0] === "object") return v;
+                if (v && typeof v === "object" && !Array.isArray(v)) next.push(v);
+              }
+            }
+            level = next;
+          }
+        }
+        return null;
+      }
+
+      let data = coercePoints(raw);
+
+      if (!Array.isArray(data)) {
+        throw new Error("JSON must be an array of objects (or wrapped in a common container key like .data/.points/.entries)");
+      }
+
+      const cleaned = normalizeRows(data);
+
+      if (!cleaned.length) {
+        throw new Error("Loaded dataset is empty (0 records)");
+      }
+
+      if (jsonStatus) jsonStatus.textContent = `Validated ${cleaned.length.toLocaleString()} records — building…`;
+
+      // Save if requested (uses the same keys as auto-restore)
+      if (rememberData && rememberData.checked) {
+        lsSet(LS_DATA_KEY, JSON.stringify(cleaned));
+        lsSet(LS_META_KEY, JSON.stringify({ name: file.name, size: file.size, savedAt: Date.now() }));
+        setSavedStatus(`Loaded & saved: ${file.name} (${cleaned.length.toLocaleString()} rows)`);
+      } else {
+        setSavedStatus(`Loaded ${cleaned.length.toLocaleString()} rows (not saved). Tip: check “Remember” to auto-load next time.`);
+      }
+
+      DATABASE = cleaned;
+      HAS_USER_DATASET = true;
+      initFilters();
+      setLoading(70, "Building galaxy…");
+      rebuildPoints();
+      resetView(true);
+
+      if (jsonStatus) jsonStatus.textContent = `Loaded ${cleaned.length.toLocaleString()} records from ${file.name}.`;
+    } catch (err) {
+      console.error(err);
+      const msg = (err && err.message) ? err.message : String(err);
+      if (jsonStatus) jsonStatus.textContent = `Couldn’t load ${file.name}: ${msg}`;
+    } finally {
+      hideLoading();
+      // allow re-uploading the same file
+      jsonFile.value = "";
+    }
+  });
+
+  function makeFallbackAdmix(primary){
+    let a = new Array(6).fill(0).map(()=>Math.random()*0.18);
+    a[primary] += 0.85;
+    const s = a.reduce((x,y)=>x+y,0);
+    return a.map(v=>v/s);
+  }
+
+  // --- Hash deep linking ---
+  function applyHash(){
+    const h = (location.hash || "").replace(/^#/, "");
+    if (!h) return;
+    const m = h.match(/id=([^&]+)/);
+    if (!m) return;
+    const id = decodeURIComponent(m[1]);
+    const idx = indexOfId(id);
+    if (idx >= 0) selectByIndex(idx, false);
+  }
+  window.addEventListener("hashchange", applyHash);
+
+  // --- Utilities ---
+  function escapeHtml(str){
+    // Coerce any value to a string so numbers/null/etc don't crash .replace()
+    const s = (str === null || str === undefined) ? "" : String(str);
+    return s.replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+  }
+  function slugify(s){
+    return String(s||"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
+  }
+
+  // --- Animation ---
+  let lastFrameT = 0;
+  const FRAME_DT = IS_PHONE ? (1000/30) : (IS_MOBILE ? (1000/45) : 0);
+  function animate(t=0){
+    requestAnimationFrame(animate);
+    if (FRAME_DT && (t - lastFrameT) < FRAME_DT) return;
+    lastFrameT = t;
+
+    if (controls) controls.update();
+    // subtle drift rotation for "galaxy feel" (only when nothing selected)
+    if (points && currentPickIndex < 0) {
+      const drift = IS_PHONE ? 0.00035 : (IS_MOBILE ? 0.0005 : 0.0006);
+      points.rotation.y += drift;
+    }
+    updateLabelPositions();
+    renderer.render(scene, camera);
+  }
+
+
+
+  // In-app browser hint (Instagram/Twitter/etc.)
+  const inAppBanner = document.getElementById('inAppBanner');
+  const inAppDismiss = document.getElementById('inAppDismiss');
+  const mobileHint = document.getElementById('mobileHint');
+
+  function isInAppBrowser(){
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const inApp = /Instagram|FBAN|FBAV|Line\/|Twitter|LinkedInApp|Snapchat/i.test(ua);
+    return isIOS && inApp;
+  }
+
+  function initInAppBanner(){
+    if (!inAppBanner) return;
+    try {
+      if (localStorage.getItem('ocg_dismiss_inapp') === '1') return;
+    } catch(e){}
+    if (isInAppBrowser()) {
+      inAppBanner.style.display = 'block';
+    }
+    if (inAppDismiss) {
+      inAppDismiss.addEventListener('click', ()=>{
+        inAppBanner.style.display = 'none';
+        try { localStorage.setItem('ocg_dismiss_inapp','1'); } catch(e){}
+      });
+    }
+  }
+
+  function initMobileHint(){
+    if (!mobileHint) return;
+    if (!IS_PHONE) return;
+    try {
+      if (localStorage.getItem('ocg_seen_mobile_hint') === '1') return;
+    } catch(e){}
+    // Show after the first paint
+    setTimeout(()=>{ mobileHint.style.display = 'block'; }, 450);
+    setTimeout(()=>{ if (mobileHint) mobileHint.style.display = 'none'; }, 5200);
+  }
+
+
+  // --- Boot ---
+  (async ()=>{
+    setLoading(10, "Loading dataset…");
+    tryRestoreSavedDataset();
+    try { await tryLoadBundledDataset(); } catch(e) {}
+
+    setLoading(55, "Building galaxy…");
+    initFilters();
+    initLegend();
+    initThree();
+
+    initInAppBanner();
+    initMobileHint();
+
+    await nextFrame();
+    setLoading(85, "Rendering…");
+    applyHash();
+
+    // give the browser one more frame to paint before hiding
+    await nextFrame();
+    hideLoading();
+  })();
+
+})();
+</script>
+</body>
+</html>
